@@ -5,11 +5,13 @@ from Plugins.Extensions.archivCZSK.engine.httpserver import AddonHttpRequestHand
 from ..cache import SimpleAutokeyExpiringCache
 from ..contentprovider.archivczsk_provider import _icon
 from ..player.installer import get_archivczsk_exteplayer3_dir
+from ..compat import parse_qs, urlparse, unquote
 import json
 
 from tools_cenc.wvdecrypt import WvDecrypt
 from tools_cenc.prdecrypt import PrDecrypt
 from tools_cenc.mp4decrypt import mp4_pssh_get
+from tools_cenc.pssh import WIDEVINE_UUID, PLAYREADY_UUID
 from binascii import crc32
 from time import time
 import subprocess
@@ -346,5 +348,75 @@ class HTTPRequestHandlerTemplate(AddonHttpRequestHandler):
 	@staticmethod
 	def calc_cache_key(data):
 		return str(crc32(data.encode('utf-8')) & 0xffffffff)
+
+	# #################################################################################################
+
+	def get_drm_key_url(self, cache_key):
+		return '/%s/get_drm_key/%s?kid={kid}&type={type}&pssh={pssh}' % (self.name, cache_key)
+
+	# #################################################################################################
+
+	def create_pssh_list(self, b64):
+		encoded = unquote(b64)
+
+		# FFmpeg accepts unpadded input and ignores a final incomplete sextet.
+		if len(encoded) % 4 == 1:
+			encoded = encoded[:-1]
+
+		data = base64.b64decode(encoded + "=" * (-len(encoded) % 4), validate=True)
+
+		ret = {
+			'wv': [],
+			'pr': []
+		}
+
+		offset = 0
+
+		while offset + 32 <= len(data):
+			size = int.from_bytes(data[offset:offset + 4], "big")
+			if size < 32 or offset + size > len(data) or data[offset + 4:offset + 8] != b"pssh":
+				break
+
+			box = data[offset:offset + size]
+			if bytearray(box[12:28]) == WIDEVINE_UUID:
+				ret['wv'].append(base64.b64encode(box).decode("ascii"))
+			elif bytearray(box[12:28]) == PLAYREADY_UUID:
+				ret['pr'].append(base64.b64encode(box).decode("ascii"))
+
+			offset += size
+
+		return ret
+
+	# #################################################################################################
+
+	def P_get_drm_key(self, request, path):
+		u = urlparse(path)
+		path = u.path.lstrip('/')
+		params = u.query
+
+		cache_key = path.split('/')[0]
+
+		if not cache_key:
+			self.cp.log_error("No cache key provided in DRM key request")
+			return
+
+		query = parse_qs(params)
+		kid = query.get('kid', [None])[0]
+		pssh = query.get('pssh', [None])[0]
+
+		pssh_list = self.create_pssh_list(pssh)
+
+		for drm_system, pssh_entries in pssh_list.items():
+			for pssh_entry in pssh_entries:
+				self.cp.log_debug("%s PSSH: %s" % (drm_system.upper(), pssh_entry))
+
+		for entry in self.get_drm_keys(pssh_list, self.scache.get(cache_key, {}).get('drm', {})):
+			entry_kid, entry_key = entry.split(':')
+			self.cp.log_debug("Retrieved DRM key for KID %s: %s" % (kid, entry_key))
+			if kid == entry_kid:
+				return self.reply_ok(request, entry_key)
+
+		self.cp.log_error("DRM key not found for KID %s" % kid)
+		return self.reply_ok(request, '')
 
 	# #################################################################################################

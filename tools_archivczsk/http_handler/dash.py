@@ -61,7 +61,9 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 		if not isinstance(dash_info, type({})):
 			dash_info = { 'url': dash_info }
 
-		if int(request.get_header('X-DRM-Api-Level') or '0') >= 1 and dash_info.get('ext_drm_decrypt', True):
+		dash_info['x-drm-api-level'] = int(request.get_header('X-DRM-Api-Level') or '0')
+
+		if dash_info['x-drm-api-level'] >= 1 and dash_info.get('ext_drm_decrypt', True):
 			# player supports DRM, so don't do internal decryption and let player handle DRM
 			dash_info['dash_internal_decrypt'] = False
 
@@ -230,8 +232,9 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 		kid_rep_mapping = {}
 		drm = dash_info.get('drm',{})
 
+		drm_api_level = dash_info.get('x-drm-api-level', 0)
 		dash_proxy_segments = dash_info.get('dash_proxy_segments', self.dash_proxy_segments)
-		dash_internal_decrypt = dash_info.get('dash_internal_decrypt', self.dash_internal_decrypt)
+		dash_internal_decrypt = dash_info.get('dash_internal_decrypt', self.dash_internal_decrypt) if drm_api_level < 2 else False
 
 		# extract namespace of root element and set it as global namespace
 		ns = root.tag[1:root.tag.index('}')]
@@ -310,71 +313,85 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 			for e in element.findall('{}ContentProtection'.format(ns)):
 				element.remove(e)
 
-		have_default_kid = False
+		if drm_api_level >= 2:
+			# we have more advanced DRM capabilities available, so we can skip most of the modifications and let the player handle DRM directly
+			cached_data = {'drm': drm}
 
-		# search for DRM data first
-		for e_period in root.findall('{}Period'.format(ns)):
-			for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):
-				a_kid = search_drm_data(e_adaptation_set)
-				for e in e_adaptation_set.findall('{}Representation'.format(ns)):
-					r_kid = search_drm_data(e) or a_kid
-					kid_rep_mapping[e.get('id')] = {
-						'kid': r_kid
-					}
-
-					if r_kid:
-						have_default_kid = True
-
-		# cleanup duplicate PSSH entries
-		pssh_list['wv'] = list(set(pssh_list['wv']))
-		pssh_list['pr'] = list(set(pssh_list['pr']))
-
-		# request and preprocess CENC keys
-		keys = self.get_drm_keys(pssh_list, drm)
-		kid_key_mapping = {}
-		for k in keys:
-			kid, key = k.split(':')
-			if key != '00000000000000000000000000000000':
-				kid_key_mapping[kid] = key
-
-		# search add info to representations, if they are decryptable
-		for rep_info in kid_rep_mapping.values():
-			if not rep_info['kid']:
-				# representation is probably not encrypted
-				rep_info['decryptable'] = True
-				rep_info['key'] = None
-			elif rep_info['kid'] in kid_key_mapping:
-				# we have key for this representation
-				rep_info['decryptable'] = True
-				rep_info['key'] = kid_key_mapping[rep_info['kid']]
+			if cache_key:
+				cached_data = self.scache.get(cache_key, cached_data)
+				self.scache.put_with_key(cached_data, cache_key)
 			else:
-				# we don't have key for this representation - mark as not decryptable
-				rep_info['decryptable'] = False
+				cache_key = self.scache.put(cached_data)
 
-		# search for all representations and remove all undecryptable
-		for e_period in root.findall('{}Period'.format(ns)):
-			for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):
-				for e_rep in e_adaptation_set.findall('{}Representation'.format(ns)):
-					if kid_rep_mapping[e_rep.get('id')]['decryptable'] == False:
-						e_adaptation_set.remove(e_rep)
+			u = ET.Element('cenc_decryption_key_url')
+			u.text = self.get_drm_key_url(cache_key)
+			root.insert(0, u)
+		else:
+			have_default_kid = False
 
-		# remove empty AdaptationSets
-		for e_period in root.findall('{}Period'.format(ns)):
-			for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):
-				if len(e_adaptation_set.findall('{}Representation'.format(ns))) == 0:
-					e_period.remove(e_adaptation_set)
+			# search for DRM data first
+			for e_period in root.findall('{}Period'.format(ns)):
+				for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):
+					a_kid = search_drm_data(e_adaptation_set)
+					for e in e_adaptation_set.findall('{}Representation'.format(ns)):
+						r_kid = search_drm_data(e) or a_kid
+						kid_rep_mapping[e.get('id')] = {
+							'kid': r_kid
+						}
 
-		# remove empty Periods
-		for e_period in root.findall('{}Period'.format(ns)):
-			if len(e_period.findall('{}AdaptationSet'.format(ns))) == 0:
-				root.remove(e_period)
+						if r_kid:
+							have_default_kid = True
 
-		# remove all content protection elements - we have enough data for player to play this content
-		for e_period in root.findall('{}Period'.format(ns)):
-			for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):
-				remove_content_protection(e_adaptation_set)
-				for e in e_adaptation_set.findall('{}Representation'.format(ns)):
-					remove_content_protection(e)
+			# cleanup duplicate PSSH entries
+			pssh_list['wv'] = list(set(pssh_list['wv']))
+			pssh_list['pr'] = list(set(pssh_list['pr']))
+
+			# request and preprocess CENC keys
+			keys = self.get_drm_keys(pssh_list, drm)
+			kid_key_mapping = {}
+			for k in keys:
+				kid, key = k.split(':')
+				if key != '00000000000000000000000000000000':
+					kid_key_mapping[kid] = key
+
+			# search add info to representations, if they are decryptable
+			for rep_info in kid_rep_mapping.values():
+				if not rep_info['kid']:
+					# representation is probably not encrypted
+					rep_info['decryptable'] = True
+					rep_info['key'] = None
+				elif rep_info['kid'] in kid_key_mapping:
+					# we have key for this representation
+					rep_info['decryptable'] = True
+					rep_info['key'] = kid_key_mapping[rep_info['kid']]
+				else:
+					# we don't have key for this representation - mark as not decryptable
+					rep_info['decryptable'] = False
+
+			# search for all representations and remove all undecryptable
+			for e_period in root.findall('{}Period'.format(ns)):
+				for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):
+					for e_rep in e_adaptation_set.findall('{}Representation'.format(ns)):
+						if kid_rep_mapping[e_rep.get('id')]['decryptable'] == False:
+							e_adaptation_set.remove(e_rep)
+
+			# remove empty AdaptationSets
+			for e_period in root.findall('{}Period'.format(ns)):
+				for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):
+					if len(e_adaptation_set.findall('{}Representation'.format(ns))) == 0:
+						e_period.remove(e_adaptation_set)
+
+			# remove empty Periods
+			for e_period in root.findall('{}Period'.format(ns)):
+				if len(e_period.findall('{}AdaptationSet'.format(ns))) == 0:
+					root.remove(e_period)
+
+			# remove all content protection elements - we have enough data for player to play this content
+			for e_period in root.findall('{}Period'.format(ns)):
+				for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):
+					remove_content_protection(e_adaptation_set)
+					for e in e_adaptation_set.findall('{}Representation'.format(ns)):
+						remove_content_protection(e)
 
 		# modify MPD manifest and make it as best playable on enigma2 as possible
 		for e_period in root.findall('{}Period'.format(ns)):
@@ -386,14 +403,21 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 					# search for video representations and keep only highest resolution/bandwidth
 					rep_childs = e_adaptation_set.findall('{}Representation'.format(ns))
 
-					# sort representations based on bandwidth
-					# if representation's bandwidth is <= then user specified max bandwidth, then sort it from best to worst
-					# if representation's bandwidth is > then user specified max bandwidth, then sort it from worst to best
-					rep_childs.sort(key=lambda x: int(x.get('bandwidth',0)) if int(x.get('bandwidth',0)) <= bandwidth else -int(x.get('bandwidth',0)), reverse=True)
+					if drm_api_level >= 2:
+						# player supports multiple representations, so remove only one above max bandwidth
+						to_remove = list(filter(lambda x: int(x.get('bandwidth',0)) > bandwidth, rep_childs))
+						if len(to_remove) < len(rep_childs):
+							for child2 in to_remove:
+								e_adaptation_set.remove(child2)
+					else:
+						# sort representations based on bandwidth
+						# if representation's bandwidth is <= then user specified max bandwidth, then sort it from best to worst
+						# if representation's bandwidth is > then user specified max bandwidth, then sort it from worst to best
+						rep_childs.sort(key=lambda x: int(x.get('bandwidth',0)) if int(x.get('bandwidth',0)) <= bandwidth else -int(x.get('bandwidth',0)), reverse=True)
 
-					# keep only first Representation and remove all others
-					for child2 in rep_childs[1:]:
-						e_adaptation_set.remove(child2)
+						# keep only first Representation and remove all others
+						for child2 in rep_childs[1:]:
+							e_adaptation_set.remove(child2)
 
 				elif e_adaptation_set.get('contentType','') == 'audio' or e_adaptation_set.get('mimeType','').startswith('audio/'):
 					audio_list.append(e_adaptation_set)
@@ -405,11 +429,11 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 					# add everything else to others
 					other_list.append(e_adaptation_set)
 
-				# for DRM protected content we need to add distinguish between init and data segment, so set prefix for it
+				# for DRM protected content we need to distinguish between init and data segment, so set prefix for it
 				patch_segment_url(e_adaptation_set)
 				for e in e_adaptation_set.findall('{}Representation'.format(ns)):
 					patch_segment_url(e)
-					cenc_key = kid_rep_mapping[e.get('id')]['key']
+					cenc_key = kid_rep_mapping.get(e.get('id'), {}).get('key')
 					if cenc_key and dash_internal_decrypt != True:
 						self.log_devel("Setting CENC key %s for representation %s" % (cenc_key, e.get('id')))
 						e.set('cenc_decryption_key', cenc_key)
