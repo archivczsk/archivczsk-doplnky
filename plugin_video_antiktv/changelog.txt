@@ -1,3 +1,6 @@
+2.40: 30.11.2026
+- nový spôsob voľby použitého prehrávača
+
 2.39: 01.11.2026
 - odstránenie kontroly exteplayer3 pri štarte doplnku
 - vypnutie posielania notifikácie o sledovanom programe v prípade, že to server nepodporuje
@@ -22,7 +25,7 @@
 
 2.33: 24.05.2026
 - oprava funkčnosti po zmenách formátu dát na strane Antiku
-- verzia pre MIPSEL procesory je momentálne NEFUNKĆNÁ !!!
+- verzia pre MIPSEL procesory je momentálne NEFUNKČNÁ !!!
 
 2.32: 02.03.2026
 - vylepšené formátovanie popisu v EPG

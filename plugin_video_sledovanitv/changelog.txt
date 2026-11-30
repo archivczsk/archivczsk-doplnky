@@ -1,3 +1,6 @@
+2.26: 30.11.2026
+- nový spôsob voľby použitého prehrávača
+
 2.25: 22.09.2026
 - úpravy po zmenách v závislostiach doplnku
 - pridanie podpory pre konverziu streamov v userbuquete do formátu TS
