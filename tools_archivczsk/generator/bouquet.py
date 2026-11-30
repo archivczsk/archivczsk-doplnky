@@ -7,6 +7,7 @@ from hashlib import md5
 from base64 import b64encode
 from Plugins.Extensions.archivCZSK.engine import client
 from Plugins.Extensions.archivCZSK.engine.tools.stbinfo import stbinfo
+from Plugins.Extensions.archivCZSK.engine.player.info import auto_used_player2stype
 from .lamedb import lameDB
 
 try:
@@ -30,6 +31,10 @@ class BouquetGeneratorTemplate(object):
 
 	def __init__(self, endpoint, enable_adult=True, enable_xmlepg=False, enable_picons=False, player_name='0', user_agent=None, ts_convert=False):
 		# configuration to make this class little bit reusable also in other addons
+		if player_name == '5':
+			ts_convert = True
+			player_name = '4'
+
 		self.proxy_url = endpoint
 		self.userbouquet_file_name = "userbouquet.%s.tv" % self.prefix
 		self.play_url_pattern = '/playlivets/%s' if ts_convert else '/playlive/%s'
@@ -309,16 +314,7 @@ class BouquetGeneratorTemplate(object):
 		else:
 			lamedb = lameDB("/etc/enigma2/lamedb")
 
-		if self.player_name == "1": # gstplayer
-			player_id = "5001"
-		elif self.player_name == "2": # exteplayer3
-			player_id = "5002"
-		elif self.player_name == "3": # DMM
-			player_id = "8193"
-		elif self.player_name == "4": # DVB service (OE >=2.5)
-			player_id = "1"
-		else:
-			player_id = "4097" # system default
+		player_id = str(auto_used_player2stype(self.player_name))
 
 		picons = {}
 

@@ -141,7 +141,7 @@ class BouquetXmlEpgGenerator(object):
 
 		if not hasattr(self, 'bouquet_settings_names'):
 			# set settings names, that will start bouquet rebuild + are used to check, if rebuild is needed
-			self.bouquet_settings_names = ['enable_userbouquet', 'enable_adult', 'enable_xmlepg', 'enable_picons', 'player_name', 'enable_tsconvert']
+			self.bouquet_settings_names = ['enable_userbouquet', 'enable_adult', 'enable_xmlepg', 'enable_picons', 'player_name']
 		else:
 			self.bouquet_settings_names = list(self.bouquet_settings_names)
 
