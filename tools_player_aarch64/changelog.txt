@@ -1,0 +1,2 @@
+1.7 - 01.12.2026
+- exteplayer3 version 188
