@@ -19,10 +19,24 @@ def get_archivczsk_exteplayer3_dir():
 
 	return None
 
+def get_exteplayer3_version(bin=None):
+	try:
+		from Plugins.Extensions.archivCZSK.engine.player.info import videoPlayerInfo
+		return videoPlayerInfo.getExteplayer3Version(bin or EXTEPLAYER3_BIN_PATH)
+	except:
+		log.error('Error by getting exteplayer3 version')
+		log.error(traceback.format_exc())
+		return None
+
 def install_exteplayer3():
 	archivczsk_exteplayer3_dir = get_archivczsk_exteplayer3_dir()
 	if not archivczsk_exteplayer3_dir or not os.path.isdir(archivczsk_exteplayer3_dir):
-		log.debug('No ArchivCZSK exteplayer3 binary found for this architecture: %s' % stbinfo.hw_arch)
+		log.info('No ArchivCZSK exteplayer3 binary found for this architecture: %s' % stbinfo.hw_arch)
+		return
+
+	# check if ArchivCZSK exteplayer3 binary is working properly
+	if get_exteplayer3_version(os.path.join(archivczsk_exteplayer3_dir, 'exteplayer3')) is None:
+		log.error('ArchivCZSK exteplayer3 binary is not working properly')
 		return
 
 	if os.path.isfile(EXTEPLAYER3_BIN_PATH):
@@ -40,15 +54,6 @@ def install_exteplayer3():
 	log.info('Replacing installed exteplayer3 with ArchivCZSK version')
 	os.symlink(os.path.join(archivczsk_exteplayer3_dir, 'exteplayer3'), EXTEPLAYER3_BIN_PATH)
 
-	if os.path.isdir(EXTEPLAYER3_LIB_PATH):
-		log.info('Renaming original exteplayer3 library path to %s' % EXTEPLAYER3_LIB_BACKUP_PATH)
-		os.rename(EXTEPLAYER3_LIB_PATH, EXTEPLAYER3_LIB_BACKUP_PATH)
-
-	log.info('Replacing installed exteplayer3 library path with ArchivCZSK version')
-	if os.path.islink(EXTEPLAYER3_LIB_PATH):
-		os.unlink(EXTEPLAYER3_LIB_PATH)
-
-	os.symlink(archivczsk_exteplayer3_dir, EXTEPLAYER3_LIB_PATH)
 	log.info('exteplayer3 installed successfully')
 
 def uninstall_exteplayer3():
@@ -57,16 +62,16 @@ def uninstall_exteplayer3():
 		os.unlink(EXTEPLAYER3_BIN_PATH)
 		os.rename(EXTEPLAYER3_BIN_BACKUP_PATH, EXTEPLAYER3_BIN_PATH)
 
-		if os.path.isdir(EXTEPLAYER3_LIB_BACKUP_PATH):
-			log.info('Restoring installed exteplayer3 library path from ArchivCZSK version with original version')
-			os.unlink(EXTEPLAYER3_LIB_PATH)
-			os.rename(EXTEPLAYER3_LIB_BACKUP_PATH, EXTEPLAYER3_LIB_PATH)
-
 		log.info('exteplayer3 restored successfully')
 
 
 def check_installed_exteplayer3(cfg_element=None):
 	try:
+		if os.path.isdir(EXTEPLAYER3_LIB_BACKUP_PATH):
+			log.info('Restoring installed exteplayer3 library path from ArchivCZSK version with original version - not needed anymore')
+			os.unlink(EXTEPLAYER3_LIB_PATH)
+			os.rename(EXTEPLAYER3_LIB_BACKUP_PATH, EXTEPLAYER3_LIB_PATH)
+
 		if config.plugins.archivCZSK.videoPlayer.replace_exteplayer3.value:
 			if not os.path.islink(EXTEPLAYER3_BIN_PATH):
 				install_exteplayer3()
@@ -78,6 +83,10 @@ def check_installed_exteplayer3(cfg_element=None):
 		log.error(traceback.format_exc())
 
 def run_exteplayer3_check_service():
+	if config.plugins.archivCZSK.videoPlayer.replace_exteplayer3.value and os.path.islink(EXTEPLAYER3_BIN_PATH) and get_exteplayer3_version(EXTEPLAYER3_BIN_PATH) is None:
+		log.error('Installed exteplayer3 binary is not working properly - keeping original version')
+		uninstall_exteplayer3()
+
 	addon = ArchivCZSK.get_addon('tools.archivczsk')
 	addon.bgservice.run_in_loop('exteplayer3 check', 900, check_installed_exteplayer3)
 	try:

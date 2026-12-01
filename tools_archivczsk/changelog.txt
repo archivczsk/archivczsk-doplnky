@@ -1,3 +1,8 @@
+3.30 - 01.12.2026
+    - new DASH DRM handler with support for exteplayer3 ver 188+
+    - player features cleanup
+    - support for new style player selection for ArchivCZSK 4.0.0
+
 3.29 - 23.11.2026
     - use ffmpeg from tools_player by default
 
