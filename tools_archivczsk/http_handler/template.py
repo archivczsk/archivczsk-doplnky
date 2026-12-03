@@ -127,19 +127,19 @@ class HTTPRequestHandlerTemplate(AddonHttpRequestHandler):
 				for fd, event in events:
 					if fd == request.wfile.fileno():
 #						if event & (select.POLLHUP | select.POLLERR):
-						raise IOError("Client disconnected")
+						raise IOError("client disconnected")
 
 				for fd, event in events:
 					if fd == process.stdout.fileno():
 						data = process.stdout.read(65536)
 
 						if not data:
-							break
+							raise IOError("ffmpeg process terminated")
 
 						request.write(data)
 
-		except (IOError, OSError):
-			self.cp.log_debug("Stopping stream conversion for URL: %s - client disconnected" % input_url)
+		except (IOError, OSError) as e:
+			self.cp.log_debug("Stopping stream conversion for URL: %s - %s" % (input_url, str(e)))
 
 		except:
 			self.cp.log_exception()
