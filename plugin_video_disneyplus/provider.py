@@ -26,9 +26,12 @@ class DisneyPlusContentProvider(CommonContentProvider):
 	# ##################################################################################################################
 
 	def login(self, silent):
-		if not self.get_setting('username') or not self.get_setting('password'):
-			if not silent:
-				self.show_info(self._("To display the content, you must enter a login name and password in the addon settings"), noexit=True)
+		if silent:
+			# interactive login is required
+			return False
+
+		if not self.get_setting('username'):
+			self.show_info(self._("To display the content, you must enter a login name in the addon settings"), noexit=True)
 			return False
 
 		self.build_lang_lists()

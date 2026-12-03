@@ -1,3 +1,6 @@
+2.9 - 03.11.2026
+    - pridanie podpory pre prihlásenie jednorázovým heslom zaslaným na email
+
 2.8 - 01.11.2026
     - odstránenie kontroly exteplayer3 pri štarte doplnku
 
