@@ -231,6 +231,7 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 		pssh_list = { 'wv': [], 'pr': []}
 		kid_rep_mapping = {}
 		drm = dash_info.get('drm',{})
+		have_default_kid = False
 
 		drm_api_level = dash_info.get('x-drm-api-level', 0)
 		dash_proxy_segments = dash_info.get('dash_proxy_segments', self.dash_proxy_segments)
@@ -327,8 +328,6 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 			u.text = self.get_drm_key_url(cache_key)
 			root.insert(0, u)
 		else:
-			have_default_kid = False
-
 			# search for DRM data first
 			for e_period in root.findall('{}Period'.format(ns)):
 				for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):

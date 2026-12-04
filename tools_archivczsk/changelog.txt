@@ -1,3 +1,6 @@
+3.31 - 04.12.2026
+    - fixed dash handler when segment proxy is enabled
+
 3.30 - 01.12.2026
     - new DASH DRM handler with support for exteplayer3 ver 188+
     - player features cleanup
