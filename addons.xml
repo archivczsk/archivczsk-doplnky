@@ -42,7 +42,7 @@
 <addon id="plugin.video.voyo" name="VOYO" version="1.14" hash="a47904376bbdc34f4601b773b9983f65" rhash="bb2646e95a422e495e6fd7105b7f3700" />
 <addon id="plugin.video.webshare" name="Webshare.cz" version="1.8" hash="803dbf9e36598f70a807979c3088e17a" rhash="1e9184c3a0e9471bd52833d439d08bbd" />
 <addon id="plugin.video.yt" name="YouTube" version="3.6" hash="e3c5d91eb2cb9bbd5a5c855e7ea79e15" rhash="76bd66ceb52e56d8f2951400a1a35b45" />
-<addon id="tools.archivczsk" name="Addons base" version="3.30" hash="9a57286f8f18f0884fb065d461022eef" rhash="27eb77256a7edaec3c239aa22ece443a" />
+<addon id="tools.archivczsk" name="Addons base" version="3.31" hash="0d31c47274b22202bacd4af2291feb38" rhash="381a4df5de3f73603869b12bd0ad66d4" />
 <addon id="tools.cenc" name="Content encryption support" version="1.15" hash="49a402b1efdcacf1a3d2d93798e4b4a8" rhash="49a402b1efdcacf1a3d2d93798e4b4a8" />
 <addon id="tools.player.aarch64" name="Exteplayer3 and ffmpeg for AARCH64" version="1.7" arch="aarch64" hash="9ea906903e1d4f3d3398536912cbe7a5" rhash="9ea906903e1d4f3d3398536912cbe7a5" />
 <addon id="tools.player.armv7l" name="Exteplayer3 and ffmpeg for ARM" version="1.7" arch="armv7l" hash="e6232b223cdc43f4ccf56d68b600d147" rhash="e6232b223cdc43f4ccf56d68b600d147" />
