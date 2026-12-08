@@ -1,3 +1,6 @@
+3.32 - 08.12.2026
+    - fixed python 2.7 compatibility
+
 3.31 - 04.12.2026
     - fixed dash handler when segment proxy is enabled
 

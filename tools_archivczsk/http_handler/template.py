@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-import os, base64
+import os, base64, struct
 from Plugins.Extensions.archivCZSK.engine.httpserver import AddonHttpRequestHandler
 from ..cache import SimpleAutokeyExpiringCache
 from ..contentprovider.archivczsk_provider import _icon
@@ -363,7 +363,18 @@ class HTTPRequestHandlerTemplate(AddonHttpRequestHandler):
 		if len(encoded) % 4 == 1:
 			encoded = encoded[:-1]
 
-		data = base64.b64decode(encoded + "=" * (-len(encoded) % 4), validate=True)
+		encoded += "=" * (-len(encoded) % 4)
+		if any(char not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=" for char in encoded):
+			raise ValueError("Invalid base64 data")
+
+		padding = len(encoded) - len(encoded.rstrip("="))
+		payload = encoded[:-padding] if padding else encoded
+		if (padding > 2 or "=" in payload or
+				(padding == 1 and len(payload) % 4 != 3) or
+				(padding == 2 and len(payload) % 4 != 2)):
+			raise ValueError("Invalid base64 data")
+
+		data = base64.b64decode(encoded)
 
 		ret = {
 			'wv': [],
@@ -373,7 +384,7 @@ class HTTPRequestHandlerTemplate(AddonHttpRequestHandler):
 		offset = 0
 
 		while offset + 32 <= len(data):
-			size = int.from_bytes(data[offset:offset + 4], "big")
+			size = struct.unpack(">I", data[offset:offset + 4])[0]
 			if size < 32 or offset + size > len(data) or data[offset + 4:offset + 8] != b"pssh":
 				break
 
