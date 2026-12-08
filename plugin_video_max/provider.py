@@ -363,6 +363,9 @@ class WBDMaxContentProvider(CommonContentProvider):
 			if data.get('videoType') == 'MOVIE' and year:
 				label = '{} ({})'.format(label, year)
 
+			if data.get('videoType') == 'LIVE' and playable_now:
+				menu.add_media_menu_item(self._("Play from beginning"), cmd=self.play_item, edit_id=data['edit']['id'], video_title=label, src_data=self.create_src_data(data), startover=True)
+
 			self.add_video(label, img, info_labels, menu, cmd=self.play_item, edit_id=data['edit']['id'] if playable_now else None, video_title=label, src_data=self.create_src_data(data))
 
 		elif row.get('collection'):
@@ -561,7 +564,8 @@ class WBDMaxContentProvider(CommonContentProvider):
 
 		ret_data = {
 			'url': data['url'],
-			'period_id': stream_key.get('p')
+			'period_id': stream_key.get('p'),
+			'startover': data.get('startover')
 		}
 
 		if drm_info['wv_license_url']:
@@ -586,14 +590,15 @@ class WBDMaxContentProvider(CommonContentProvider):
 
 	# ##################################################################################################################
 
-	def resolve_dash_streams(self, url, video_title, drm_info, player_settings={}, data_item={}):
+	def resolve_dash_streams(self, url, video_title, drm_info, player_settings={}, data_item={}, startover=False):
 		streams = self.get_dash_streams(url, self.wbdmax.req_session)
 		if not streams:
 			return
 
 		data = {
 			'url': streams[0]['playlist_url'],
-			'drm_info': drm_info
+			'drm_info': drm_info,
+			'startover': startover
 		}
 
 		cache_key = self.scache.put(data)
@@ -615,6 +620,10 @@ class WBDMaxContentProvider(CommonContentProvider):
 			# switching between periods needs player restart, so it will not be smooth, but ... :-(
 			playlist = self.add_playlist(video_title)
 
+			# add the first video item for the playlist (without specifying period)
+			video_url = stream_key_to_dash_url(self.http_endpoint, {'ck': cache_key})
+			playlist.add_play(video_title, video_url, settings=player_settings, data_item=data_item)
+
 			for p in periods:
 				video_url = stream_key_to_dash_url(self.http_endpoint, {'ck': cache_key, 'p': p.get('id')})
 				if p.get('duration'):
@@ -628,9 +637,10 @@ class WBDMaxContentProvider(CommonContentProvider):
 			video_url = stream_key_to_dash_url(self.http_endpoint, {'ck': cache_key})
 			self.add_play(video_title, video_url, settings=player_settings, data_item=data_item)
 
+
 	# ##################################################################################################################
 
-	def play_item(self, video_title=None, item_id=None, edit_id=None, src_data=None):
+	def play_item(self, video_title=None, item_id=None, edit_id=None, src_data=None, startover=False):
 		if item_id == None and edit_id == None:
 			return
 
@@ -672,11 +682,10 @@ class WBDMaxContentProvider(CommonContentProvider):
 		player_settings['subs_always'] = self.get_setting('subs-autostart') == 'always'
 		player_settings['subs_forced_autostart'] = self.get_setting('forced-subs-autostart')
 		player_settings['skip_times'] = self.create_skip_times(data, data_item)
-		player_settings['stype'] = 5002
 
 		self.log_debug("Manifest URL:\n%s" % data['manifest']['url'])
 
-		self.resolve_dash_streams(data['manifest']['url'], video_title or "Video", drm_info, player_settings, data_item)
+		self.resolve_dash_streams(data['manifest']['url'], video_title or "Video", drm_info, player_settings, data_item, startover)
 
 	# ##################################################################################################################
 

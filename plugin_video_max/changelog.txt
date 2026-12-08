@@ -1,3 +1,7 @@
+1.16 - 08.12.2026
+    - pridaná možnosť prehrať živé vysielanie od začiatku
+    - pridaná podpora pre exteplayer3 ver. 188, ktorý je nutný pre korektné prehrávanie
+
 1.15 - 14.11.2026
     - pridanie podpory pre 1080p+ streamy aj pre python 2.7
 

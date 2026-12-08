@@ -6,41 +6,41 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plugin_video_max\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-12-16 11:45+0100\n"
-"PO-Revision-Date: 2025-12-16 11:46+0100\n"
+"POT-Creation-Date: 2026-12-08 19:08+0100\n"
+"PO-Revision-Date: 2026-12-08 19:09+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.5\n"
+"X-Generator: Poedit 3.10\n"
 
-#: plugin_video_max/wbdmax.py:148
+#: plugin_video_max/wbdmax.py:146
 msgid "No response received from server."
 msgstr "Zo servera neprišla žiadna odpoveď."
 
-#: plugin_video_max/wbdmax.py:152
+#: plugin_video_max/wbdmax.py:150
 msgid "Login data expired. Do new pairing of this device with your account."
 msgstr "Platnosť prihlasovacích údajov vypršala. Vykonajte nové spárovanie tohto zariadenia s vaším účtom."
 
-#: plugin_video_max/wbdmax.py:164
+#: plugin_video_max/wbdmax.py:162
 msgid "Unexpected return code from server"
 msgstr "Neočakávaný návratový kód zo servera"
 
-#: plugin_video_max/provider.py:74
+#: plugin_video_max/provider.py:68
 msgid "Select profile"
 msgstr "Vyberte profil"
 
-#: plugin_video_max/provider.py:84 plugin_video_max/provider.py:517
+#: plugin_video_max/provider.py:78 plugin_video_max/provider.py:512
 msgid "Enter PIN"
 msgstr "Zadajte PIN"
 
-#: plugin_video_max/provider.py:100
+#: plugin_video_max/provider.py:94
 msgid "You are already logged in. Please exit addon and run it again."
 msgstr "Už ste prihlásený. Ukončite prosím doplnok a spustite ho znova."
 
-#: plugin_video_max/provider.py:106
+#: plugin_video_max/provider.py:100
 #, python-brace-format
 msgid ""
 "Go to following URL and enter device code:\n"
@@ -53,121 +53,121 @@ msgstr ""
 "URL: {url}\n"
 "Kód zariadenia: {code}"
 
-#: plugin_video_max/provider.py:132
+#: plugin_video_max/provider.py:124
 msgid "Start login process"
 msgstr "Spustiť proces prihlásenia"
 
-#: plugin_video_max/provider.py:132
+#: plugin_video_max/provider.py:124
 msgid "Use this if you want to pair this device with your HBO Max account."
 msgstr "Použite túto možnosť, ak chcete spárovať toto zariadenie s vašim HBO Max účtom."
 
-#: plugin_video_max/provider.py:135
+#: plugin_video_max/provider.py:127
 msgid "Start login process using provider"
 msgstr "Spustenie procesu prihlásenia pomocou poskytovateľa"
 
-#: plugin_video_max/provider.py:135
+#: plugin_video_max/provider.py:127
 msgid "Use this if you use login to HBO Max using provider, like google, amazon, ..."
 msgstr "Použite túto možnosť ak sa prihlasujete do HBO Max pomocou poskytovateľa ako google, amazon, ..."
 
-#: plugin_video_max/provider.py:142
+#: plugin_video_max/provider.py:134
 msgid "My items"
 msgstr "Moje položky"
 
-#: plugin_video_max/provider.py:144
+#: plugin_video_max/provider.py:136
 msgid "Informations and settings"
 msgstr "Informácie a nastavenia"
 
-#: plugin_video_max/provider.py:265
+#: plugin_video_max/provider.py:257
 msgid "Remove from viewed"
 msgstr "Odstrániť z videných"
 
-#: plugin_video_max/provider.py:325
+#: plugin_video_max/provider.py:317
 msgid "Trailer"
 msgstr "Trailer"
 
-#: plugin_video_max/provider.py:328
+#: plugin_video_max/provider.py:320
 msgid "Short preview"
 msgstr "Krátka ukážka"
 
-#: plugin_video_max/provider.py:331
+#: plugin_video_max/provider.py:323
 msgid "Remove from watchlist"
 msgstr "Odstrániť z watchlistu"
 
-#: plugin_video_max/provider.py:333
+#: plugin_video_max/provider.py:325
 msgid "Add to watchlist"
 msgstr "Pridať do watchlistu"
 
-#: plugin_video_max/provider.py:367
+#: plugin_video_max/provider.py:359
 msgid "Go to series"
 msgstr "Ísť na seriál"
 
-#: plugin_video_max/provider.py:436
+#: plugin_video_max/provider.py:367
+msgid "Play from beginning"
+msgstr "Prehrať od začiatku"
+
+#: plugin_video_max/provider.py:431
 msgid "Season"
 msgstr "Sezóna"
 
-#: plugin_video_max/provider.py:441
+#: plugin_video_max/provider.py:436
 msgid "Profiles"
 msgstr "Profily"
 
-#: plugin_video_max/provider.py:442
+#: plugin_video_max/provider.py:437
 msgid "Devices"
 msgstr "Zariadenia"
 
-#: plugin_video_max/provider.py:443
+#: plugin_video_max/provider.py:438
 msgid "Logout"
 msgstr "Odhlásiť sa"
 
-#: plugin_video_max/provider.py:461
+#: plugin_video_max/provider.py:456
 msgid "Unknown"
 msgstr "Neznámy"
 
-#: plugin_video_max/provider.py:464
+#: plugin_video_max/provider.py:459
 msgid "Created"
 msgstr "Vytvorené"
 
-#: plugin_video_max/provider.py:465
+#: plugin_video_max/provider.py:460
 msgid "Make"
 msgstr "Značka"
 
-#: plugin_video_max/provider.py:466
+#: plugin_video_max/provider.py:461
 msgid "Model"
 msgstr "Model"
 
-#: plugin_video_max/provider.py:467
+#: plugin_video_max/provider.py:462
 msgid "OS"
 msgstr "OS"
 
-#: plugin_video_max/provider.py:481
+#: plugin_video_max/provider.py:476
 msgid "Do you realy want to delete this device?"
 msgstr "Naozaj chcete odstrániť toto zariadenie?"
 
-#: plugin_video_max/provider.py:493
+#: plugin_video_max/provider.py:488
 msgid "Active profile"
 msgstr "Aktívny profil"
 
-#: plugin_video_max/provider.py:496
+#: plugin_video_max/provider.py:491
 msgid "Pin protected"
 msgstr "Chránené PIN-om"
 
-#: plugin_video_max/provider.py:499
+#: plugin_video_max/provider.py:494
 msgid "Kids profile"
 msgstr "Detský profil"
 
-#: plugin_video_max/provider.py:514
+#: plugin_video_max/provider.py:509
 msgid "Do you realy want to switch profile?"
 msgstr "Naozaj chcete prepnúť profil?"
 
-#: plugin_video_max/provider.py:617
+#: plugin_video_max/provider.py:644
 msgid "Full stream quality is available only for ArchivCZSK product supporters. Quality of the playback will be limited to SD resolution."
 msgstr "Plná kvalita streamov je k dispozícii len pre podporovateľov produktu ArchivCZSK. Kvalita prehrávania bude obmedzená na SD rozlíšenie."
 
-#: plugin_video_max/provider.py:619
+#: plugin_video_max/provider.py:646
 msgid "Playback of stream with quality >=1080p failed. Switching back to 720p quality."
 msgstr "Prehrávanie streamu s kvalitou >=1080p zlyhalo. Prepínam späť na kvalitu 720p."
-
-#: plugin_video_max/provider.py:621
-msgid "You have enabled 1080p and 4k streams support in addon settings. This option works only in distributions based on python 3.8+ like OpenATV 7.x, OpenPLi > 9.x etc. Update software in you receiver to get better quality streams."
-msgstr "V nastaveniach doplnku ste povolili podporu 1080p a 4k streamov. Táto možnosť funguje iba v distribúciách založených na Python 3.8+, ako sú OpenATV 7.x, OpenPLi > 9.x atď. Aktualizujte softvér vo vašom prijímači, aby ste získali lepšiu kvalitu streamov."
 
 msgid "Select profile on startup"
 msgstr "Výber profilu pri spustení"
@@ -234,6 +234,9 @@ msgstr "Jazykové kódy povolených titulkov"
 
 msgid "Enable login using provider"
 msgstr "Povoliť prihlásenie pomocou poskytovateľa"
+
+#~ msgid "You have enabled 1080p and 4k streams support in addon settings. This option works only in distributions based on python 3.8+ like OpenATV 7.x, OpenPLi > 9.x etc. Update software in you receiver to get better quality streams."
+#~ msgstr "V nastaveniach doplnku ste povolili podporu 1080p a 4k streamov. Táto možnosť funguje iba v distribúciách založených na Python 3.8+, ako sú OpenATV 7.x, OpenPLi > 9.x atď. Aktualizujte softvér vo vašom prijímači, aby ste získali lepšiu kvalitu streamov."
 
 #~ msgid "Full functionality of this addon is only available for ArchivCZSK product supporters. You can login and list content, but you won't be able to start playback."
 #~ msgstr "Plná funkčnosť tohto doplnku je k dispozícii len pre podporovateľov produktu ArchivCZSK. Môžete sa prihlásiť a zobraziť obsah, ale nebudete môcť spustiť prehrávanie."

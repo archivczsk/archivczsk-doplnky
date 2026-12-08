@@ -23,14 +23,13 @@ class WBDMaxHTTPRequestHandler(DashHTTPRequestHandler):
 		ns = root.tag[1:root.tag.index('}')]
 		ns = '{%s}' % ns
 
-		# remove all periods without content encryption
-		# keep only first period with encryption - remove all others
-
 		periods = list(root.findall('{}Period'.format(ns)))
-		multiperiod_manifest = len(periods) > 1
+		need_period_fix = len(periods) > 1 and (dash_info.get('x-drm-api-level', 0) <= 2 or dash_info['period_id'])
 		dynamic = root.get('type') == 'dynamic'
 
-		if multiperiod_manifest:
+		if need_period_fix:
+			# remove all periods without content encryption
+			# keep only first period with encryption - remove all others
 			remove_period = False
 
 			for e_period in periods:
@@ -53,12 +52,20 @@ class WBDMaxHTTPRequestHandler(DashHTTPRequestHandler):
 			if root.get('suggestedPresentationDelay') != None:
 				root.set('minBufferTime', root.get('suggestedPresentationDelay'))
 
-			# keep only last period - ffmpeg doesn't support multi period manifests (we will loose timeshift with this)
-			for p in list(root.findall('{}Period'.format(ns)))[:-1]:
-				root.remove(p)
+			if dash_info.get('startover'):
+				root.set('startover', '1')
+
+				if root.get('timeShiftBufferDepth'):
+					self.cp.log_debug("Removing timeShiftBufferDepth due to startover")
+					del root.attrib['timeShiftBufferDepth']
+
+			if need_period_fix:
+				# keep only last period - ffmpeg doesn't support multi period manifests (we will loose timeshift with this)
+				for p in list(root.findall('{}Period'.format(ns)))[:-1]:
+					root.remove(p)
 
 		# fix mediaPresentationDuration and period attributes, because maybe we have had removed some periods
-		if multiperiod_manifest:
+		if need_period_fix:
 			for e_period in root.findall('{}Period'.format(ns)):
 				if e_period.get('start'):
 					del e_period.attrib['start']
