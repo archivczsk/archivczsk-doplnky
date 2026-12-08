@@ -1310,6 +1310,8 @@ class Oneplay(object):
 
 			return d
 
+		if isinstance(content_id, dict):
+			content_id = content_id.get("criteria", {}).get("contentId")
 
 		if not content_id or content_id.startswith('channel.'):
 			return {}
@@ -1353,6 +1355,9 @@ class Oneplay(object):
 						except:
 							self.cp.log_exception()
 			elif block['schema'] == 'ContentHeaderBlock':
+				if not item_detail.get('plot'):
+					item_detail['plot'] = block.get('description')
+
 				for action in block.get('actions', []):
 					if action.get('action',{}).get('call') == 'user.mylist.remove':
 						item_detail['mylist'] = True
