@@ -25,6 +25,7 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 		super(DashHTTPRequestHandler, self).__init__(content_provider, addon)
 		self.dash_proxy_segments = proxy_segments
 		self.dash_internal_decrypt = internal_decrypt
+		self.dash_multivideo = False
 
 	# #################################################################################################
 
@@ -236,6 +237,7 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 		drm_api_level = dash_info.get('x-drm-api-level', 0)
 		dash_proxy_segments = dash_info.get('dash_proxy_segments', self.dash_proxy_segments)
 		dash_internal_decrypt = dash_info.get('dash_internal_decrypt', self.dash_internal_decrypt) if drm_api_level < 2 else False
+		dash_multivideo = dash_info.get('dash_multivideo', self.dash_multivideo)
 
 		# extract namespace of root element and set it as global namespace
 		ns = root.tag[1:root.tag.index('}')]
@@ -402,7 +404,7 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 					# search for video representations and keep only highest resolution/bandwidth
 					rep_childs = e_adaptation_set.findall('{}Representation'.format(ns))
 
-					if drm_api_level >= 2:
+					if drm_api_level >= 2 and dash_multivideo:
 						# player supports multiple representations, so remove only one above max bandwidth
 						to_remove = list(filter(lambda x: int(x.get('bandwidth',0)) > bandwidth, rep_childs))
 						if len(to_remove) < len(rep_childs):
