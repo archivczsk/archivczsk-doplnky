@@ -42,11 +42,11 @@
 <addon id="plugin.video.voyo" name="VOYO" version="1.14" hash="a47904376bbdc34f4601b773b9983f65" rhash="bb2646e95a422e495e6fd7105b7f3700" />
 <addon id="plugin.video.webshare" name="Webshare.cz" version="1.8" hash="803dbf9e36598f70a807979c3088e17a" rhash="1e9184c3a0e9471bd52833d439d08bbd" />
 <addon id="plugin.video.yt" name="YouTube" version="3.6" hash="e3c5d91eb2cb9bbd5a5c855e7ea79e15" rhash="76bd66ceb52e56d8f2951400a1a35b45" />
-<addon id="tools.archivczsk" name="Addons base" version="3.32" hash="966d3831b2661dcf1e9ca584719d24c0" rhash="ee604c9b5d754b5c178412ca01fbbd5d" />
+<addon id="tools.archivczsk" name="Addons base" version="3.33" hash="8214868abe09dbfde8b261a6be7cb95c" rhash="8a56e6e202aab40ce0e6868ef016e851" />
 <addon id="tools.cenc" name="Content encryption support" version="1.15" hash="49a402b1efdcacf1a3d2d93798e4b4a8" rhash="49a402b1efdcacf1a3d2d93798e4b4a8" />
-<addon id="tools.player.aarch64" name="Exteplayer3 and ffmpeg for AARCH64" version="1.8" arch="aarch64" hash="1be62b737ff742ee3a4bd38b26232991" rhash="1be62b737ff742ee3a4bd38b26232991" />
-<addon id="tools.player.armv7l" name="Exteplayer3 and ffmpeg for ARM" version="1.8" arch="armv7l" hash="86fd72d15a75ff2a2dfada311bdcdf03" rhash="86fd72d15a75ff2a2dfada311bdcdf03" />
-<addon id="tools.player.mips" name="Exteplayer3 and ffmpeg for MIPS" version="1.8" arch="mips" hash="d07682b2fc7d3d5fa89804851797a086" rhash="d07682b2fc7d3d5fa89804851797a086" />
+<addon id="tools.player.aarch64" name="Exteplayer3 and ffmpeg for AARCH64" version="1.9" arch="aarch64" hash="6deda13aaef7912f050ecbb191ab6f2c" rhash="6deda13aaef7912f050ecbb191ab6f2c" />
+<addon id="tools.player.armv7l" name="Exteplayer3 and ffmpeg for ARM" version="1.9" arch="armv7l" hash="2ef9ff2f681bfda01fcdfcafe499ded3" rhash="2ef9ff2f681bfda01fcdfcafe499ded3" />
+<addon id="tools.player.mips" name="Exteplayer3 and ffmpeg for MIPS" version="1.9" arch="mips" hash="37140804fc89a22ffcf831009a3ae172" rhash="37140804fc89a22ffcf831009a3ae172" />
 <addon id="tools.xbmc" name="xbmc addons helper" version="1.5" hash="3c13f673a3cb346c95846cbe7444f300" rhash="3c13f673a3cb346c95846cbe7444f300" />
 <addon id="plugin.video.archivo2tv" name="Archív O2TV" version="0" supported="no"><extension point="archivczsk.addon.metadata"><broken>Prevádzka služby O2TV bola ukončená. Pokračovaním je služba Oneplay.</broken></extension></addon>
 <addon id="plugin.video.eurosport" name="Eurosport player" version="0" supported="no"><extension point="archivczsk.addon.metadata"><broken>Prevádzka služby eurosport player bola ukončená.</broken></extension></addon>
