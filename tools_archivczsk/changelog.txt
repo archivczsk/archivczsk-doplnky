@@ -1,3 +1,6 @@
+3.33 - 09.12.2026
+    - pick only best video stream when doing TS conversion
+
 3.32 - 08.12.2026
     - fixed python 2.7 compatibility
 

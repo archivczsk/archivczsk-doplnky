@@ -103,16 +103,17 @@ class PlayliveTVHTTPRequestHandler(HTTPRequestHandlerTemplate):
 
 	def convert_stream_to_ts(self, request, input_url):
 		cmd = None
+		from ..contentprovider.provider import USER_AGENT
+
 		for path in self.tsconvert_cmd_path:
 			if os.path.isfile(path):
 				with open(path, 'r') as f:
 					cmd = f.read().strip().format(input_url=input_url).split(' ')
 				break
 		else:
-			cmd = '-nostdin -loglevel info -i {input_url} -map 0 -c:v copy -c:a copy -c:s copy -muxdelay 0 -muxpreload 0 -mpegts_flags +resend_headers -f mpegts pipe:1'.format(input_url=input_url)
-			cmd = [None] + cmd.split(' ')
+			cmd = '-nostdin -loglevel info -i {input_url} -c:v copy -c:a copy -c:s copy -map 0:v:best_resolution -map 0:a? -map 0:s? -muxdelay 0 -muxpreload 0 -mpegts_flags +resend_headers -f mpegts pipe:1'.format(input_url=input_url)
+			cmd = [None, '-user_agent', USER_AGENT] + cmd.split(' ')
 
 		return self.ffmpeg_stream_ts(request, cmd)
-
 
 # #################################################################################################
