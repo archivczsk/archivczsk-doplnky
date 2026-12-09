@@ -6,3 +6,4 @@
 hashes
 *.mo
 atk_client.py
+.vscode
