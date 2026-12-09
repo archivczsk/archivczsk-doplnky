@@ -1,3 +1,6 @@
+1.9 - 09.12.2026
+- exteplayer3 updated to version 189
+
 1.8 - 08.12.2026
 - support for multiperiod MPD manifest
 
