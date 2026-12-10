@@ -77,3 +77,27 @@ msgstr "Vymaž sledované položky z webshare historie"
 
 msgid "Remove duplicated items"
 msgstr "Odstranit duplicitní položky"
+
+msgid "My download list"
+msgstr "Fronta Chci si stáhnout"
+
+msgid "Synced with 'My download list' on your Webshare.cz account. You can also add files conveniently on webshare.cz in a web browser."
+msgstr "Synchronizováno se seznamem 'Chci si stáhnout' na vašem účtu Webshare.cz. Soubory si sem můžete pohodlně přidávat i přes web na webshare.cz."
+
+msgid "Add to my download list"
+msgstr "Přidat do Chci si stáhnout"
+
+msgid "Remove from my download list"
+msgstr "Odebrat z Chci si stáhnout"
+
+msgid "Item added to my download list"
+msgstr "Položka byla přidána do Chci si stáhnout"
+
+msgid "Failed to load queue"
+msgstr "Nepodařilo se načíst frontu"
+
+msgid "Failed to add item to queue"
+msgstr "Nepodařilo se přidat položku do fronty"
+
+msgid "Failed to remove item from queue"
+msgstr "Nepodařilo se odebrat položku z fronty"
