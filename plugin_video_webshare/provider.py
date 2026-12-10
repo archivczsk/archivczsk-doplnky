@@ -58,6 +58,7 @@ class WebshareContentProvider(CommonContentProvider):
 		if not self.get_setting('username') or not self.get_setting('password'):
 			# no username/password provided - continue with free account
 			self.log_debug("No username or password provided - continuing with free account")
+			self.webshare.update_vip_expiration_setting()
 			return True
 
 		try:
@@ -81,6 +82,8 @@ class WebshareContentProvider(CommonContentProvider):
 			self.webshare.check_premium()
 		except WebshareLoginFail as e:
 			self.show_info(str(e), noexit=True)
+
+		self.webshare.update_vip_expiration_setting()
 
 		self.add_search_dir()
 		logged_in = self.webshare.is_logged_in()

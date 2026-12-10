@@ -164,6 +164,35 @@ class Webshare(object):
 
 	# #################################################################################################
 
+	def format_vip_remaining(self, now=None):
+		if not self.cp.get_setting('username') or not self.cp.get_setting('password'):
+			return ''
+		if not self.login_data.get('token'):
+			return ''
+		if now is None:
+			now = int(time())
+		remaining = int(self.login_data.get('expiration') or 0) - int(now)
+		if remaining <= 0:
+			return self.cp._("Expired / Free")
+		days = remaining // 86400
+		hours = (remaining % 86400) // 3600
+		if days == 0 and hours == 0:
+			return '< 1h'
+		return '%dd %dh' % (days, hours)
+
+	# #################################################################################################
+
+	def update_vip_expiration_setting(self, now=None):
+		val = self.format_vip_remaining(now=now)
+		try:
+			if self.cp.get_setting('vip_expiration') != val:
+				self.cp.set_setting('vip_expiration', val)
+		except Exception:
+			pass
+		return val
+
+	# #################################################################################################
+
 	def refresh_login_data(self, try_nr=0):
 		try:
 			login_checksum = self.cp.get_settings_checksum(('username', 'password',))
@@ -174,11 +203,16 @@ class Webshare(object):
 					self.login_data["checksum"] = login_checksum
 
 			if 'token' in self.login_data:
-				if 'expiration' not in self.login_data or self.login_data.get('load_time', 0) + (3600 * 24) < int(time()):
+				now_ts = int(time())
+				exp_ts = int(self.login_data.get('expiration') or 0)
+				refresh_ttl = (3600 * 24) if exp_ts > now_ts else 300
+				if 'expiration' not in self.login_data or self.login_data.get('load_time', 0) + refresh_ttl < now_ts:
 					self.get_user_info()
 
 				if int(time()) > self.login_data['expiration']:
 					self.cp.log_info("Webshare subscription expired")
+
+			self.update_vip_expiration_setting()
 
 		except Exception as e:
 			if try_nr == 0 and 'token' in self.login_data:
@@ -190,6 +224,7 @@ class Webshare(object):
 				self.cp.log_error("Webshare login failed: %s" % str(e))
 				self.login_data['credentials_ok'] = False
 				self.save_login_data()
+				self.update_vip_expiration_setting()
 				raise
 
 		return self.login_data.get('days_left', -1)

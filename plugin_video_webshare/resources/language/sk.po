@@ -161,3 +161,9 @@ msgstr "Z-A"
 
 msgid "Alphabetical"
 msgstr "Podľa abecedy"
+
+msgid "Premium expiration"
+msgstr "Expirácia predplatného"
+
+msgid "Expired / Free"
+msgstr "Vypršalo / Free"
