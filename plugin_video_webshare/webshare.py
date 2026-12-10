@@ -95,6 +95,7 @@ class Webshare(object):
 			data = {}
 
 		if 'token' in self.login_data:
+			data = dict(data)
 			data.update({'wst': self.login_data['token']})
 
 		headers = {
@@ -205,6 +206,19 @@ class Webshare(object):
 
 	# #################################################################################################
 
+	def is_logged_in(self):
+		if not self.cp.get_setting('username') or not self.cp.get_setting('password'):
+			return False
+
+		try:
+			self.refresh_login_data()
+		except Exception:
+			return False
+
+		return bool(self.login_data.get('token'))
+
+	# #################################################################################################
+
 	def check_premium(self):
 		if self.login_data.get('checksum') is not None:
 			# if there are login data provided, then check valid subscription
@@ -307,5 +321,64 @@ class Webshare(object):
 			})
 
 		return result, int(xml.find('total').text) > ((page*self.page_limit) + len(result))
+
+	# #################################################################################################
+
+	def _parse_queue_files(self, xml):
+		result = []
+		files = xml.findall('file')
+		for f in files:
+			if f.findtext('password') == '1':
+				continue
+
+			result.append({
+				'title': f.findtext('name') or '',
+				'ident': f.findtext('ident') or '',
+				'size': int(f.findtext('size') or 0),
+				'img': f.findtext('img') or ''
+			})
+		return result, len(files)
+
+	# #################################################################################################
+
+	def get_queue(self, page=0, limit=None):
+		self.refresh_login_data()
+		eff_limit = int(limit) if limit else self.page_limit
+
+		post_data = {
+			'offset': page * eff_limit,
+			'limit': eff_limit
+		}
+		xml = self.call_ws_api('queue', post_data)
+
+		if xml.findtext('status') != 'OK':
+			msg = xml.findtext('message') or 'Unknown error'
+			self.cp.log_error('Webshare queue failed: %s' % msg)
+			raise WebshareApiError(self.cp._("Failed to load queue") + ": %s" % msg)
+
+		result, raw_count = self._parse_queue_files(xml)
+		total = int(xml.findtext('total') or 0)
+		has_next = raw_count > 0 and total > ((page * eff_limit) + raw_count)
+		return result, has_next
+
+	# #################################################################################################
+
+	def queue_file(self, ident):
+		self.refresh_login_data()
+		xml = self.call_ws_api('queue_file', {'ident': ident})
+
+		if xml.findtext('status') != 'OK':
+			msg = xml.findtext('message') or 'Unknown error'
+			raise WebshareApiError(self.cp._("Failed to add item to queue") + ": %s" % msg)
+
+	# #################################################################################################
+
+	def dequeue_file(self, ident):
+		self.refresh_login_data()
+		xml = self.call_ws_api('dequeue_file', {'ident': ident})
+
+		if xml.findtext('status') != 'OK':
+			msg = xml.findtext('message') or 'Unknown error'
+			raise WebshareApiError(self.cp._("Failed to remove item from queue") + ": %s" % msg)
 
 	# #################################################################################################
