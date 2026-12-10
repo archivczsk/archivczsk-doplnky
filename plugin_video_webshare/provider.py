@@ -3,6 +3,7 @@ from tools_archivczsk.contentprovider.provider import CommonContentProvider
 from tools_archivczsk.contentprovider.exception import AddonErrorException, AddonInfoException
 from tools_archivczsk.string_utils import _I, _C, _B, decode_html
 from .webshare import Webshare, WebshareLoginFail, ResolveException
+from .helpers import extract_detailed_file_info, format_detailed_info_plot
 import os
 from time import time
 from functools import partial
@@ -14,6 +15,7 @@ class WebshareContentProvider(CommonContentProvider):
 		self.login_optional_settings_names = ('username', 'password')
 		self.webshare = Webshare(self)
 		self.watched = self.load_cached_data('watched')
+		self._detail_cache = {}
 
 	def _get_icon(self, filename):
 		path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'icons', filename)
@@ -74,7 +76,8 @@ class WebshareContentProvider(CommonContentProvider):
 			except:
 				item_size = item_data.get('size') or 'N/A'
 
-			self.add_video(item['title'] + _I(' [' + item_size + ']'), item['img'], menu=menu, cmd=self.resolve, video_title=item['title'], video_id=item['ident'], item=item)
+			info_labels = self._build_video_info_labels(item)
+			self.add_video(item['title'] + _I(' [' + item_size + ']'), item['img'], info_labels=info_labels, menu=menu, cmd=self.resolve, video_title=item['title'], video_id=item['ident'], item=item)
 
 	# ##################################################################################################################
 
@@ -128,7 +131,8 @@ class WebshareContentProvider(CommonContentProvider):
 				if logged_in:
 					menu = self.create_ctx_menu()
 					menu.add_menu_item(self._("Add to my download list"), cmd=self.add_to_queue, ident=item['ident'])
-				self.add_video(item['title'] + _I(' [' + self.convert_size(item['size']) + ']'), item['img'], menu=menu, cmd=self.resolve, video_title=item['title'], video_id=item['ident'], item=item)
+				info_labels = self._build_video_info_labels(item)
+				self.add_video(item['title'] + _I(' [' + self.convert_size(item['size']) + ']'), item['img'], info_labels=info_labels, menu=menu, cmd=self.resolve, video_title=item['title'], video_id=item['ident'], item=item)
 
 		if next_page and resolved_items == None:
 			self.add_next(cmd=self.search, keyword=keyword, category=category, page=page+1)
@@ -179,7 +183,8 @@ class WebshareContentProvider(CommonContentProvider):
 		for item in items:
 			menu = self.create_ctx_menu()
 			menu.add_menu_item(self._("Remove from my download list"), cmd=self.remove_from_queue, ident=item['ident'])
-			self.add_video(item['title'] + _I(' [' + self.convert_size(item['size']) + ']'), item['img'], menu=menu, cmd=self.resolve, video_title=item['title'], video_id=item['ident'], item=item)
+			info_labels = self._build_video_info_labels(item)
+			self.add_video(item['title'] + _I(' [' + self.convert_size(item['size']) + ']'), item['img'], info_labels=info_labels, menu=menu, cmd=self.resolve, video_title=item['title'], video_id=item['ident'], item=item)
 
 		if next_page:
 			self.add_next(cmd=self.list_queue, page=page + 1)
@@ -195,5 +200,71 @@ class WebshareContentProvider(CommonContentProvider):
 	def remove_from_queue(self, ident):
 		self.webshare.dequeue_file(ident)
 		self.refresh_screen()
+
+	# ##################################################################################################################
+
+	def _format_video_info_dict(self, info):
+		ret = {}
+		plot = format_detailed_info_plot(info, translate_fn=self._, size_formatter=self.convert_size)
+		if plot:
+			ret['plot'] = plot
+			ret['short_plot'] = plot
+		dur = info.get('d')
+		if dur:
+			try:
+				ret['duration'] = int(dur)
+			except Exception:
+				pass
+		try:
+			vp = int(info.get('vp') or 0)
+			vn = int(info.get('vn') or 0)
+			if vp > 0 or vn > 0:
+				ret['rating'] = '+%d/-%d' % (vp, vn)
+		except Exception:
+			pass
+		if info.get('img'):
+			ret['img'] = info['img']
+		return ret
+
+	# ##################################################################################################################
+
+	def _lazy_load_video_info(self, ident, fallback_item=None):
+		cached = self._detail_cache.get(ident)
+		if cached is not None:
+			return self._format_video_info_dict(cached)
+		try:
+			xml = self.webshare.get_file_info_xml(ident)
+			details = extract_detailed_file_info(ident, xml, fallback_item=fallback_item)
+			if len(self._detail_cache) >= 200:
+				self._detail_cache.clear()
+			self._detail_cache[ident] = details
+			return self._format_video_info_dict(details)
+		except Exception:
+			self.log_debug("Lazy file_info failed for %s" % ident)
+			return self._format_video_info_dict(fallback_item or {})
+
+	# ##################################################################################################################
+
+	def _build_video_info_labels(self, item, prefilled_meta=None):
+		ident = item.get('ident') or item.get('id')
+		if ident and ident in self._detail_cache:
+			return self._format_video_info_dict(self._detail_cache[ident])
+
+		base = {}
+		if prefilled_meta:
+			base.update(prefilled_meta)
+		if not base.get('s') and item.get('size'):
+			base['s'] = item['size']
+		if not base.get('fmt') and item.get('type'):
+			base['fmt'] = item['type']
+		if not base.get('vp') and item.get('vp'):
+			base['vp'] = item['vp']
+		if not base.get('vn') and item.get('vn'):
+			base['vn'] = item['vn']
+
+		initial = self._format_video_info_dict(base)
+		if not ident:
+			return initial
+		return (initial, partial(self._lazy_load_video_info, ident=ident, fallback_item=base))
 
 	# ##################################################################################################################

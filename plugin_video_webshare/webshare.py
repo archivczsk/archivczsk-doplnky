@@ -317,7 +317,10 @@ class Webshare(object):
 				'title': file.find('name').text,
 				'ident': file.find('ident').text,
 				'size': int(file.find('size').text),
-				'img': file.find('img').text
+				'img': file.find('img').text,
+				'type': (file.findtext('type') or '').strip(),
+				'vp': int(file.findtext('positive_votes') or 0),
+				'vn': int(file.findtext('negative_votes') or 0)
 			})
 
 		return result, int(xml.find('total').text) > ((page*self.page_limit) + len(result))
@@ -335,7 +338,10 @@ class Webshare(object):
 				'title': f.findtext('name') or '',
 				'ident': f.findtext('ident') or '',
 				'size': int(f.findtext('size') or 0),
-				'img': f.findtext('img') or ''
+				'img': f.findtext('img') or '',
+				'type': (f.findtext('type') or '').strip(),
+				'vp': int(f.findtext('positive_votes') or 0),
+				'vn': int(f.findtext('negative_votes') or 0)
 			})
 		return result, len(files)
 
@@ -380,5 +386,15 @@ class Webshare(object):
 		if xml.findtext('status') != 'OK':
 			msg = xml.findtext('message') or 'Unknown error'
 			raise WebshareApiError(self.cp._("Failed to remove item from queue") + ": %s" % msg)
+
+	# #################################################################################################
+
+	def get_file_info_xml(self, ident):
+		self.refresh_login_data()
+		xml = self.call_ws_api('file_info', {'ident': ident})
+		if xml.findtext('status') != 'OK':
+			msg = xml.findtext('message') or 'Unknown error'
+			raise WebshareApiError(self.cp._("Failed to load file info") + ": %s" % msg)
+		return xml
 
 	# #################################################################################################
