@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+import unicodedata
 
 
 def _safe_int(val, default=0):
@@ -243,3 +244,67 @@ def format_detailed_info_plot(item, translate_fn=None, size_formatter=None):
 		lines.append('%s: %s' % (tr('Description'), desc))
 
 	return '\n'.join(lines)
+
+
+def _to_unicode(text):
+	if text is None:
+		return u''
+	if isinstance(text, bytes):
+		try:
+			return text.decode('utf-8', 'ignore')
+		except Exception:
+			return u''
+	return text
+
+
+def _strip_accents(text):
+	u = _to_unicode(text)
+	try:
+		norm = unicodedata.normalize('NFKD', u)
+		return u''.join(ch for ch in norm if not unicodedata.combining(ch))
+	except Exception:
+		return u
+
+
+def alpha_bucket_for_title(title):
+	clean = _strip_accents(title).strip()
+	if not clean:
+		return '#'
+	ch = clean[0].upper()
+	if 'A' <= ch <= 'Z':
+		return str(ch)
+	if '0' <= ch <= '9':
+		return '0-9'
+	return '#'
+
+
+def _title_sort_key(item):
+	t = item.get('title') or ''
+	return (_strip_accents(t).strip().lower(), _to_unicode(t).lower())
+
+
+def sort_items_by_title(items, reverse=False):
+	return sorted(items, key=_title_sort_key, reverse=reverse)
+
+
+def group_items_alphabetically(items):
+	buckets = {}
+	for item in items:
+		title = item.get('title') or ''
+		bucket = alpha_bucket_for_title(title)
+		buckets.setdefault(bucket, []).append(item)
+
+	ordered_keys = []
+	if '0-9' in buckets:
+		ordered_keys.append('0-9')
+	for code in range(ord('A'), ord('Z') + 1):
+		letter = chr(code)
+		if letter in buckets:
+			ordered_keys.append(letter)
+	if '#' in buckets:
+		ordered_keys.append('#')
+
+	result = []
+	for key in ordered_keys:
+		result.append((key, sorted(buckets[key], key=_title_sort_key)))
+	return result

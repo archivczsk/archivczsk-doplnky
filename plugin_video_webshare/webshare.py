@@ -284,16 +284,19 @@ class Webshare(object):
 
 	# #################################################################################################
 
-	def search( self, keyword, category='video', page=0 ):
+	def search(self, keyword, category='video', page=0, sort='rating', limit=None):
 		self.refresh_login_data()
+		eff_limit = int(limit) if limit else self.page_limit
 
 		post_data = {
 			'what': keyword,
-			'offset': page * self.page_limit,
-			'limit': self.page_limit,
-			'category': category,
-			'sort': 'rating'
+			'offset': page * eff_limit,
+			'limit': eff_limit,
+			'category': category
 		}
+		if sort in ('rating', 'recent', 'largest', 'smallest'):
+			post_data['sort'] = sort
+
 		xml = self.call_ws_api('search', post_data )
 
 		if not xml.find('status').text == 'OK':
@@ -301,29 +304,30 @@ class Webshare(object):
 			return [], False
 
 		result = []
+		seen_sizes = set()
 		remove_duplicated = self.cp.get_setting('remove_duplicated')
 
-#		total = int(xml.find('total').text)
 		for file in xml.findall('file'):
 			if file.find('password').text == '1':
 				continue
 
+			s = int(file.find('size').text)
 			if remove_duplicated:
-				s = int(file.find('size').text)
-				if any(filter(lambda v: v['size'] == s, result)):
+				if s in seen_sizes:
 					continue
+				seen_sizes.add(s)
 
 			result.append({
 				'title': file.find('name').text,
 				'ident': file.find('ident').text,
-				'size': int(file.find('size').text),
+				'size': s,
 				'img': file.find('img').text,
 				'type': (file.findtext('type') or '').strip(),
 				'vp': int(file.findtext('positive_votes') or 0),
 				'vn': int(file.findtext('negative_votes') or 0)
 			})
 
-		return result, int(xml.find('total').text) > ((page*self.page_limit) + len(result))
+		return result, int(xml.find('total').text) > ((page * eff_limit) + len(result))
 
 	# #################################################################################################
 

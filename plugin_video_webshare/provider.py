@@ -1,14 +1,32 @@
 # -*- coding: utf-8 -*-
 from tools_archivczsk.contentprovider.provider import CommonContentProvider
-from tools_archivczsk.contentprovider.exception import AddonErrorException, AddonInfoException
+from tools_archivczsk.contentprovider.exception import AddonErrorException, AddonInfoException, AddonSilentExitException
 from tools_archivczsk.string_utils import _I, _C, _B, decode_html
 from .webshare import Webshare, WebshareLoginFail, ResolveException
-from .helpers import extract_detailed_file_info, format_detailed_info_plot
+from .helpers import (
+	extract_detailed_file_info,
+	format_detailed_info_plot,
+	sort_items_by_title,
+	group_items_alphabetically,
+)
 import os
 from time import time
 from functools import partial
 
 class WebshareContentProvider(CommonContentProvider):
+	SEARCH_FETCH_LIMIT = 1000
+	SEARCH_CACHE_TTL = 600
+	SEARCH_CACHE_MAX = 5
+	SEARCH_SORT_OPTIONS = (
+		('rating', 'Rating'),
+		('relevance', 'Relevance'),
+		('recent', 'Newest first'),
+		('largest', 'Largest first'),
+		('smallest', 'Smallest first'),
+		('name_asc', 'A-Z'),
+		('name_desc', 'Z-A'),
+		('alpha', 'Alphabetical'),
+	)
 
 	def __init__(self):
 		CommonContentProvider.__init__(self, 'Webshare.cz')
@@ -16,6 +34,8 @@ class WebshareContentProvider(CommonContentProvider):
 		self.webshare = Webshare(self)
 		self.watched = self.load_cached_data('watched')
 		self._detail_cache = {}
+		self._search_cache = {}
+		self._search_sorts = {}
 
 	def _get_icon(self, filename):
 		path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'icons', filename)
@@ -92,6 +112,97 @@ class WebshareContentProvider(CommonContentProvider):
 
 	# ##################################################################################################################
 
+	def _get_search_sort(self, keyword, category):
+		valid = [k for k, _ in self.SEARCH_SORT_OPTIONS]
+		sort_mode = self._search_sorts.get((keyword, category))
+		if sort_mode in valid:
+			return sort_mode
+		setting_sort = self.get_setting('search_sort')
+		if setting_sort in valid:
+			return setting_sort
+		return 'rating'
+
+	# ##################################################################################################################
+
+	def _get_sort_label(self, sort_mode):
+		for key, label in self.SEARCH_SORT_OPTIONS:
+			if key == sort_mode:
+				return self._(label)
+		return self._('Rating')
+
+	# ##################################################################################################################
+
+	def _get_cached_search_items(self, keyword, category, sort_mode):
+		server_sort = 'rating' if sort_mode in ('alpha', 'name_asc', 'name_desc') else sort_mode
+		remove_dup = bool(self.get_setting('remove_duplicated'))
+		cache_key = (keyword, category, server_sort, remove_dup)
+		now = time()
+		cached = self._search_cache.get(cache_key)
+		if cached is not None and (now - cached[0]) < self.SEARCH_CACHE_TTL:
+			return cached[1]
+
+		items, _ = self.webshare.search(
+			keyword,
+			category=category,
+			page=0,
+			sort=server_sort,
+			limit=self.SEARCH_FETCH_LIMIT
+		)
+		if items:
+			if len(self._search_cache) >= self.SEARCH_CACHE_MAX:
+				oldest_key = min(self._search_cache.items(), key=lambda i: i[1][0])[0]
+				del self._search_cache[oldest_key]
+			self._search_cache[cache_key] = (now, items)
+		return items
+
+	# ##################################################################################################################
+
+	def select_search_sort(self, keyword, category):
+		current = self._get_search_sort(keyword, category)
+		choices = [self._(label) for _, label in self.SEARCH_SORT_OPTIONS]
+		current_idx = 0
+		for idx, (key, _) in enumerate(self.SEARCH_SORT_OPTIONS):
+			if key == current:
+				current_idx = idx
+				break
+		idx = self.get_list_input(choices, title=self._("Sort results"), selection=current_idx)
+		if idx is None or idx < 0 or idx >= len(self.SEARCH_SORT_OPTIONS):
+			raise AddonSilentExitException()
+		self._search_sorts[(keyword, category)] = self.SEARCH_SORT_OPTIONS[idx][0]
+		self.refresh_screen()
+
+	# ##################################################################################################################
+
+	def _render_search_video_items(self, items, logged_in):
+		for item in items:
+			menu = {}
+			if logged_in:
+				menu = self.create_ctx_menu()
+				menu.add_menu_item(self._("Add to my download list"), cmd=self.add_to_queue, ident=item['ident'])
+			info_labels = self._build_video_info_labels(item)
+			self.add_video(item['title'] + _I(' [' + self.convert_size(item['size']) + ']'), item['img'], info_labels=info_labels, menu=menu, cmd=self.resolve, video_title=item['title'], video_id=item['ident'], item=item)
+
+	# ##################################################################################################################
+
+	def list_search_alpha_bucket(self, keyword, category, letter, page=0):
+		all_items = self._get_cached_search_items(keyword, category, 'alpha')
+		bucket_items = []
+		for grp_letter, grp_items in group_items_alphabetically(all_items):
+			if grp_letter == letter:
+				bucket_items = grp_items
+				break
+
+		page_size = self.webshare.page_limit
+		start = page * page_size
+		end = start + page_size
+		self._render_search_video_items(bucket_items[start:end], self.webshare.is_logged_in())
+
+		if end < len(bucket_items):
+			total_pages = (len(bucket_items) + page_size - 1) // page_size
+			self.add_next(cmd=self.list_search_alpha_bucket, page_info=(page + 2, total_pages), keyword=keyword, category=category, letter=letter, page=page + 1)
+
+	# ##################################################################################################################
+
 	def search(self, keyword, search_id='', category=None, page=0):
 		resolved_items = None
 		premium_needed = False
@@ -114,11 +225,9 @@ class WebshareContentProvider(CommonContentProvider):
 		if category == None:
 			category = self.get_setting('search_category')
 
-		items, next_page = self.webshare.search(keyword, category=category, page=page)
-		logged_in = False if resolved_items != None else self.webshare.is_logged_in()
-
-		for item in items:
-			if resolved_items != None:
+		if resolved_items != None:
+			items, _ = self.webshare.search(keyword, category=category, page=page)
+			for item in items:
 				resolved_items.append({
 					'title': item['title'],
 					'size': item['size'],
@@ -126,16 +235,36 @@ class WebshareContentProvider(CommonContentProvider):
 					'img': item['img'],
 					'resolve_cbk': partial(self.webshare.resolve, ident=item['ident']),
 				})
-			else:
-				menu = {}
-				if logged_in:
-					menu = self.create_ctx_menu()
-					menu.add_menu_item(self._("Add to my download list"), cmd=self.add_to_queue, ident=item['ident'])
-				info_labels = self._build_video_info_labels(item)
-				self.add_video(item['title'] + _I(' [' + self.convert_size(item['size']) + ']'), item['img'], info_labels=info_labels, menu=menu, cmd=self.resolve, video_title=item['title'], video_id=item['ident'], item=item)
+			return
 
-		if next_page and resolved_items == None:
-			self.add_next(cmd=self.search, keyword=keyword, category=category, page=page+1)
+		sort_mode = self._get_search_sort(keyword, category)
+		all_items = self._get_cached_search_items(keyword, category, sort_mode)
+		logged_in = self.webshare.is_logged_in()
+
+		if page == 0:
+			sort_title = _B(self._("[Sort: {mode}]").format(mode=self._get_sort_label(sort_mode)))
+			self.add_dir(sort_title, cmd=self.select_search_sort, keyword=keyword, category=category)
+
+		if sort_mode == 'alpha':
+			for letter, bucket_items in group_items_alphabetically(all_items):
+				self.add_dir('%s (%d)' % (letter, len(bucket_items)), cmd=self.list_search_alpha_bucket, keyword=keyword, category=category, letter=letter, page=0)
+			return
+
+		if sort_mode == 'name_asc':
+			display_items = sort_items_by_title(all_items, reverse=False)
+		elif sort_mode == 'name_desc':
+			display_items = sort_items_by_title(all_items, reverse=True)
+		else:
+			display_items = all_items
+
+		page_size = self.webshare.page_limit
+		start = page * page_size
+		end = start + page_size
+		self._render_search_video_items(display_items[start:end], logged_in)
+
+		if end < len(display_items):
+			total_pages = (len(display_items) + page_size - 1) // page_size
+			self.add_next(cmd=self.search, page_info=(page + 2, total_pages), keyword=keyword, category=category, page=page + 1)
 
 	# ##################################################################################################################
 

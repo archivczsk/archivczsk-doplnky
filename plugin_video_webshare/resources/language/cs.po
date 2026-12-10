@@ -122,3 +122,36 @@ msgstr "Délka"
 
 msgid "Description"
 msgstr "Popis"
+
+msgid "Default search sort"
+msgstr "Výchozí řazení vyhledávání"
+
+msgid "Sort results"
+msgstr "Řazení výsledků"
+
+msgid "[Sort: {mode}]"
+msgstr "[Řazení: {mode}]"
+
+msgid "Rating"
+msgstr "Hodnocení"
+
+msgid "Relevance"
+msgstr "Relevance"
+
+msgid "Newest first"
+msgstr "Od nejnovějších"
+
+msgid "Largest first"
+msgstr "Od největších"
+
+msgid "Smallest first"
+msgstr "Od nejmenších"
+
+msgid "A-Z"
+msgstr "A-Z"
+
+msgid "Z-A"
+msgstr "Z-A"
+
+msgid "Alphabetical"
+msgstr "Podle abecedy"
