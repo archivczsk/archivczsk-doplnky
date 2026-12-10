@@ -27,6 +27,14 @@ class WebshareContentProvider(CommonContentProvider):
 		('name_desc', 'Z-A'),
 		('alpha', 'Alphabetical'),
 	)
+	QUEUE_SORT_OPTIONS = (
+		('default', 'Queue order'),
+		('largest', 'Largest first'),
+		('smallest', 'Smallest first'),
+		('name_asc', 'A-Z'),
+		('name_desc', 'Z-A'),
+		('alpha', 'Alphabetical'),
+	)
 
 	def __init__(self):
 		CommonContentProvider.__init__(self, 'Webshare.cz')
@@ -36,6 +44,9 @@ class WebshareContentProvider(CommonContentProvider):
 		self._detail_cache = {}
 		self._search_cache = {}
 		self._search_sorts = {}
+		self._queue_cache = None
+		self._queue_sort = None
+		self._queue_use_cache_once = False
 
 	def _get_icon(self, filename):
 		path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'icons', filename)
@@ -307,27 +318,135 @@ class WebshareContentProvider(CommonContentProvider):
 
 	# ##################################################################################################################
 
-	def list_queue(self, page=0):
-		items, next_page = self.webshare.get_queue(page=page)
+	def _get_queue_sort(self):
+		valid = [k for k, _ in self.QUEUE_SORT_OPTIONS]
+		if self._queue_sort in valid:
+			return self._queue_sort
+		setting_sort = self.get_setting('queue_sort')
+		if setting_sort in valid:
+			return setting_sort
+		return 'default'
+
+	# ##################################################################################################################
+
+	def _get_queue_sort_label(self, sort_mode):
+		for key, label in self.QUEUE_SORT_OPTIONS:
+			if key == sort_mode:
+				return self._(label)
+		return self._('Queue order')
+
+	# ##################################################################################################################
+
+	def _get_queue_items(self, allow_cache=False):
+		now = time()
+		if allow_cache and self._queue_cache is not None and (now - self._queue_cache[0]) < self.SEARCH_CACHE_TTL:
+			return self._queue_cache[1]
+		items = self.webshare.get_all_queue(max_items=self.SEARCH_FETCH_LIMIT)
+		self._queue_cache = (now, items)
+		return items
+
+	# ##################################################################################################################
+
+	def _apply_queue_sort(self, items, sort_mode):
+		if sort_mode == 'largest':
+			return sorted(items, key=lambda i: int(i.get('size') or 0), reverse=True)
+		if sort_mode == 'smallest':
+			return sorted(items, key=lambda i: int(i.get('size') or 0))
+		if sort_mode == 'name_asc':
+			return sort_items_by_title(items, reverse=False)
+		if sort_mode == 'name_desc':
+			return sort_items_by_title(items, reverse=True)
+		return items
+
+	# ##################################################################################################################
+
+	def select_queue_sort(self):
+		current = self._get_queue_sort()
+		choices = [self._(label) for _, label in self.QUEUE_SORT_OPTIONS]
+		current_idx = 0
+		for idx, (key, _) in enumerate(self.QUEUE_SORT_OPTIONS):
+			if key == current:
+				current_idx = idx
+				break
+		idx = self.get_list_input(choices, title=self._("Sort results"), selection=current_idx)
+		if idx is None or idx < 0 or idx >= len(self.QUEUE_SORT_OPTIONS):
+			raise AddonSilentExitException()
+		self._queue_sort = self.QUEUE_SORT_OPTIONS[idx][0]
+		self._queue_use_cache_once = True
+		self.refresh_screen()
+
+	# ##################################################################################################################
+
+	def _render_queue_video_items(self, items):
 		for item in items:
 			menu = self.create_ctx_menu()
 			menu.add_menu_item(self._("Remove from my download list"), cmd=self.remove_from_queue, ident=item['ident'])
 			info_labels = self._build_video_info_labels(item)
 			self.add_video(item['title'] + _I(' [' + self.convert_size(item['size']) + ']'), item['img'], info_labels=info_labels, menu=menu, cmd=self.resolve, video_title=item['title'], video_id=item['ident'], item=item)
 
-		if next_page:
-			self.add_next(cmd=self.list_queue, page=page + 1)
+	# ##################################################################################################################
+
+	def list_queue_alpha_bucket(self, letter, page=0):
+		all_items = self._get_queue_items(allow_cache=True)
+		bucket_items = []
+		for grp_letter, grp_items in group_items_alphabetically(all_items):
+			if grp_letter == letter:
+				bucket_items = grp_items
+				break
+
+		page_size = self.webshare.page_limit
+		start = page * page_size
+		end = start + page_size
+		self._render_queue_video_items(bucket_items[start:end])
+
+		if end < len(bucket_items):
+			total_pages = (len(bucket_items) + page_size - 1) // page_size
+			self.add_next(cmd=self.list_queue_alpha_bucket, page_info=(page + 2, total_pages), letter=letter, page=page + 1)
+
+	# ##################################################################################################################
+
+	def list_queue(self, page=0):
+		use_cache = (page > 0)
+		if page == 0 and self._queue_use_cache_once:
+			use_cache = True
+			self._queue_use_cache_once = False
+
+		all_items = self._get_queue_items(allow_cache=use_cache)
+		sort_mode = self._get_queue_sort()
+
+		if page == 0 and all_items:
+			sort_title = _B(self._("[Sort: {mode}]").format(mode=self._get_queue_sort_label(sort_mode)))
+			self.add_dir(sort_title, cmd=self.select_queue_sort)
+
+		if sort_mode == 'alpha':
+			for letter, bucket_items in group_items_alphabetically(all_items):
+				self.add_dir('%s (%d)' % (letter, len(bucket_items)), cmd=self.list_queue_alpha_bucket, letter=letter, page=0)
+			return
+
+		display_items = self._apply_queue_sort(all_items, sort_mode)
+		page_size = self.webshare.page_limit
+		start = page * page_size
+		end = start + page_size
+		self._render_queue_video_items(display_items[start:end])
+
+		if end < len(display_items):
+			total_pages = (len(display_items) + page_size - 1) // page_size
+			self.add_next(cmd=self.list_queue, page_info=(page + 2, total_pages), page=page + 1)
 
 	# ##################################################################################################################
 
 	def add_to_queue(self, ident):
 		self.webshare.queue_file(ident)
+		self._queue_cache = None
+		self._queue_use_cache_once = False
 		self.show_info(self._("Item added to my download list"))
 
 	# ##################################################################################################################
 
 	def remove_from_queue(self, ident):
 		self.webshare.dequeue_file(ident)
+		self._queue_cache = None
+		self._queue_use_cache_once = False
 		self.refresh_screen()
 
 	# ##################################################################################################################
