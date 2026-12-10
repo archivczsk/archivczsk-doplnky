@@ -228,9 +228,9 @@ class Webshare(object):
 				raise WebshareLoginFail(self.cp._("Wrong webshare login data provided"))
 
 			if int(time()) > self.login_data.get('expiration', 0):
-				raise WebshareLoginFail(self.cp._("Webshare subscription expired. Only very low quality videos will play and seeking forward/backward will not work at all."))
+				raise WebshareLoginFail(self.cp._("Webshare subscription expired.\nWith a free account, only lower-quality videos (up to ~3 Mbps depending on codec) will play and seeking will not work. The addon may also behave unpredictably - some files may fail to play, crash the player, or not display subtitles."))
 		else:
-			raise WebshareLoginFail(self.cp._("No webshare login data provided. Only very low quality videos will play and seeking forward/backward will not work at all."))
+			raise WebshareLoginFail(self.cp._("No webshare login data provided.\nWith a free account, only lower-quality videos (up to ~3 Mbps depending on codec) will play and seeking will not work. The addon may also behave unpredictably - some files may fail to play, crash the player, or not display subtitles."))
 
 	# #################################################################################################
 

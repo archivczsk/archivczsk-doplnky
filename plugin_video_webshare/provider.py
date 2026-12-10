@@ -279,13 +279,36 @@ class WebshareContentProvider(CommonContentProvider):
 
 	# ##################################################################################################################
 
+	def _is_gstplayer_available(self):
+		try:
+			from Plugins.Extensions.archivCZSK.engine.player.info import videoPlayerInfo
+			return bool(videoPlayerInfo.serviceappAvailable and videoPlayerInfo.gstplayerAvailable)
+		except Exception:
+			return False
+
+	# ##################################################################################################################
+
+	def _get_play_settings(self, url):
+		if not url or '://free.' not in url:
+			return None
+		auto_player = self.get_setting('auto_used_player')
+		if auto_player not in (None, '', '0', 'default', 'auto'):
+			return None
+		if self._is_gstplayer_available():
+			self.log_debug("Free Webshare URL detected - using gstplayer (5001) fallback")
+			return {'stype': 5001}
+		return None
+
+	# ##################################################################################################################
+
 	def resolve(self, video_title, video_id, item=None):
 		try:
 			url = self.webshare.resolve(video_id)
 		except ResolveException as e:
 			raise AddonErrorException(str(e))
 
-		self.add_play(video_title, url)
+		play_settings = self._get_play_settings(url)
+		self.add_play(video_title, url, settings=play_settings)
 		self.add_watched_item(item)
 
 	# ##################################################################################################################

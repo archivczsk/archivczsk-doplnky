@@ -25,12 +25,12 @@ msgid "Wrong webshare login data provided"
 msgstr "Nesprávne prihlasovacie údaje pre Webshare"
 
 #: plugin_video_webshare/webshare.py:217
-msgid "Webshare subscription expired. Only very low quality videos will play and seeking forward/backward will not work at all."
-msgstr "Webshare predplatné vypršalo. Prehrávanie bude fungovať len u videí s veľmi nízkou kvalitou a pretáčanie vpred/vzad nebude fungovať vôbec."
+msgid "Webshare subscription expired.\nWith a free account, only lower-quality videos (up to ~3 Mbps depending on codec) will play and seeking will not work. The addon may also behave unpredictably - some files may fail to play, crash the player, or not display subtitles."
+msgstr "Webshare predplatné vypršalo.\nS free účtom prehráte len videá nižšej kvality (do ~3 Mbps podľa kodeku) bez možnosti pretáčania. Doplnok sa navyše môže správať nepredvídateľne – niektoré súbory nepôjdu prehrať, zhodia prehrávač alebo sa nezobrazia titulky."
 
 #: plugin_video_webshare/webshare.py:219
-msgid "No webshare login data provided. Only very low quality videos will play and seeking forward/backward will not work at all."
-msgstr "Nie sú zadané prihlasovacie údaje do služby Webshare. Prehrávať sa budú len videá veľmi nízkej kvality a posúvanie dopredu/dozadu nebude vôbec fungovať."
+msgid "No webshare login data provided.\nWith a free account, only lower-quality videos (up to ~3 Mbps depending on codec) will play and seeking will not work. The addon may also behave unpredictably - some files may fail to play, crash the player, or not display subtitles."
+msgstr "Nie sú zadané prihlasovacie údaje do služby Webshare.\nS free účtom prehráte len videá nižšej kvality (do ~3 Mbps podľa kodeku) bez možnosti pretáčania. Doplnok sa navyše môže správať nepredvídateľne – niektoré súbory nepôjdu prehrať, zhodia prehrávač alebo sa nezobrazia titulky."
 
 #: plugin_video_webshare/webshare.py:234
 msgid "File is password protected"
