@@ -101,3 +101,24 @@ msgstr "Nepodarilo sa pridať položku do fronty"
 
 msgid "Failed to remove item from queue"
 msgstr "Nepodarilo sa odstrániť položku z fronty"
+
+msgid "Failed to load file info"
+msgstr "Nepodarilo sa načítať informácie o súbore"
+
+msgid "Size"
+msgstr "Veľkosť"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Audio"
+msgstr "Zvuk"
+
+msgid "Languages"
+msgstr "Jazyky"
+
+msgid "Duration"
+msgstr "Dĺžka"
+
+msgid "Description"
+msgstr "Popis"
