@@ -5,6 +5,7 @@
   <setting label="Max watched items" id="max_watched" type="number" default="10"/>
   <setting label="Number of remembered searches" id="keep-searches" type="labelenum" values="0|5|10|15|20|25|30|35|40|45|50" default="20"/>
   <setting label="Search category" id="search_category" type="text" default="video"/>
+  <setting label="Default search sort" id="search_sort" type="keyenum" values="rating;Rating|relevance;Relevance|recent;Newest first|largest;Largest first|smallest;Smallest first|name_asc;A-Z|name_desc;Z-A|alpha;Alphabetical" default="rating"/>
   <setting label="Cleanup watched items from webshare history" id="cleanup_history" type="bool" default="false"/>
   <setting label="Remove duplicated items" id="remove_duplicated" type="bool" default="true"/>
 </settings>
