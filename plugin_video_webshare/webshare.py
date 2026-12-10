@@ -373,6 +373,32 @@ class Webshare(object):
 
 	# #################################################################################################
 
+	def get_all_queue(self, max_items=1000):
+		self.refresh_login_data()
+		max_items = int(max_items) if max_items else 1000
+		result = []
+		offset = 0
+
+		while offset < max_items:
+			req_limit = max_items - offset
+			xml = self.call_ws_api('queue', {'offset': offset, 'limit': req_limit})
+
+			if xml.findtext('status') != 'OK':
+				msg = xml.findtext('message') or 'Unknown error'
+				self.cp.log_error('Webshare queue failed: %s' % msg)
+				raise WebshareApiError(self.cp._("Failed to load queue") + ": %s" % msg)
+
+			batch, raw_count = self._parse_queue_files(xml)
+			result.extend(batch)
+			total = int(xml.findtext('total') or 0)
+			if raw_count <= 0 or (offset + raw_count) >= total:
+				break
+			offset += raw_count
+
+		return result
+
+	# #################################################################################################
+
 	def queue_file(self, ident):
 		self.refresh_login_data()
 		xml = self.call_ws_api('queue_file', {'ident': ident})

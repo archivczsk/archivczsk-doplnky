@@ -126,11 +126,17 @@ msgstr "Popis"
 msgid "Default search sort"
 msgstr "Predvolené zoradenie vyhľadávania"
 
+msgid "Default download list sort"
+msgstr "Predvolené zoradenie fronty Chcem si stiahnuť"
+
 msgid "Sort results"
 msgstr "Zoradenie výsledkov"
 
 msgid "[Sort: {mode}]"
 msgstr "[Zoradenie: {mode}]"
+
+msgid "Queue order"
+msgstr "Poradie vo fronte"
 
 msgid "Rating"
 msgstr "Hodnotenie"
