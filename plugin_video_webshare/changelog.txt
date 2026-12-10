@@ -1,3 +1,12 @@
+2.0: 10.12.2026
+- pridaná podpora online fronty účtu Webshare „Chcem si stiahnuť“ (synchronizovaná s webshare.cz)
+- pridané zoradenie fronty „Chcem si stiahnuť“ priamo v zozname aj v nastaveniach
+- vyhľadávanie načítava až 1000 výsledkov do pamäťovej cache pre rýchle stránkovanie, zoradenie a odstraňovanie duplicít
+- pridané zoradenie výsledkov vyhľadávania priamo v zozname aj v nastaveniach
+- rozšírený pravý náhľadový panel o podrobné technické informácie o videu
+- zobrazenie zostávajúcej platnosti Premium účtu v nastaveniach
+- automatický fallback na prehrávač gstplayer (5001) pre Free účet pri predvolenom nastavení prehrávača
+
 1.8: 14.04.2026
 - zrušenie resetovania prihlasovacieho tokenu ak sa nepodarí získať stream
 

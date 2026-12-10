@@ -95,6 +95,7 @@ class Webshare(object):
 			data = {}
 
 		if 'token' in self.login_data:
+			data = dict(data)
 			data.update({'wst': self.login_data['token']})
 
 		headers = {
@@ -163,6 +164,35 @@ class Webshare(object):
 
 	# #################################################################################################
 
+	def format_vip_remaining(self, now=None):
+		if not self.cp.get_setting('username') or not self.cp.get_setting('password'):
+			return ''
+		if not self.login_data.get('token'):
+			return ''
+		if now is None:
+			now = int(time())
+		remaining = int(self.login_data.get('expiration') or 0) - int(now)
+		if remaining <= 0:
+			return self.cp._("Expired / Free")
+		days = remaining // 86400
+		hours = (remaining % 86400) // 3600
+		if days == 0 and hours == 0:
+			return '< 1h'
+		return '%dd %dh' % (days, hours)
+
+	# #################################################################################################
+
+	def update_vip_expiration_setting(self, now=None):
+		val = self.format_vip_remaining(now=now)
+		try:
+			if self.cp.get_setting('vip_expiration') != val:
+				self.cp.set_setting('vip_expiration', val)
+		except Exception:
+			pass
+		return val
+
+	# #################################################################################################
+
 	def refresh_login_data(self, try_nr=0):
 		try:
 			login_checksum = self.cp.get_settings_checksum(('username', 'password',))
@@ -173,11 +203,16 @@ class Webshare(object):
 					self.login_data["checksum"] = login_checksum
 
 			if 'token' in self.login_data:
-				if 'expiration' not in self.login_data or self.login_data.get('load_time', 0) + (3600 * 24) < int(time()):
+				now_ts = int(time())
+				exp_ts = int(self.login_data.get('expiration') or 0)
+				refresh_ttl = (3600 * 24) if exp_ts > now_ts else 300
+				if 'expiration' not in self.login_data or self.login_data.get('load_time', 0) + refresh_ttl < now_ts:
 					self.get_user_info()
 
 				if int(time()) > self.login_data['expiration']:
 					self.cp.log_info("Webshare subscription expired")
+
+			self.update_vip_expiration_setting()
 
 		except Exception as e:
 			if try_nr == 0 and 'token' in self.login_data:
@@ -189,6 +224,7 @@ class Webshare(object):
 				self.cp.log_error("Webshare login failed: %s" % str(e))
 				self.login_data['credentials_ok'] = False
 				self.save_login_data()
+				self.update_vip_expiration_setting()
 				raise
 
 		return self.login_data.get('days_left', -1)
@@ -205,6 +241,19 @@ class Webshare(object):
 
 	# #################################################################################################
 
+	def is_logged_in(self):
+		if not self.cp.get_setting('username') or not self.cp.get_setting('password'):
+			return False
+
+		try:
+			self.refresh_login_data()
+		except Exception:
+			return False
+
+		return bool(self.login_data.get('token'))
+
+	# #################################################################################################
+
 	def check_premium(self):
 		if self.login_data.get('checksum') is not None:
 			# if there are login data provided, then check valid subscription
@@ -214,9 +263,9 @@ class Webshare(object):
 				raise WebshareLoginFail(self.cp._("Wrong webshare login data provided"))
 
 			if int(time()) > self.login_data.get('expiration', 0):
-				raise WebshareLoginFail(self.cp._("Webshare subscription expired. Only very low quality videos will play and seeking forward/backward will not work at all."))
+				raise WebshareLoginFail(self.cp._("Webshare subscription expired.\nWith a free account, only lower-quality videos (up to ~3 Mbps depending on codec) will play and seeking will not work. The addon may also behave unpredictably - some files may fail to play, crash the player, or not display subtitles."))
 		else:
-			raise WebshareLoginFail(self.cp._("No webshare login data provided. Only very low quality videos will play and seeking forward/backward will not work at all."))
+			raise WebshareLoginFail(self.cp._("No webshare login data provided.\nWith a free account, only lower-quality videos (up to ~3 Mbps depending on codec) will play and seeking will not work. The addon may also behave unpredictably - some files may fail to play, crash the player, or not display subtitles."))
 
 	# #################################################################################################
 
@@ -270,16 +319,19 @@ class Webshare(object):
 
 	# #################################################################################################
 
-	def search( self, keyword, category='video', page=0 ):
+	def search(self, keyword, category='video', page=0, sort='rating', limit=None):
 		self.refresh_login_data()
+		eff_limit = int(limit) if limit else self.page_limit
 
 		post_data = {
 			'what': keyword,
-			'offset': page * self.page_limit,
-			'limit': self.page_limit,
-			'category': category,
-			'sort': 'rating'
+			'offset': page * eff_limit,
+			'limit': eff_limit,
+			'category': category
 		}
+		if sort in ('rating', 'recent', 'largest', 'smallest'):
+			post_data['sort'] = sort
+
 		xml = self.call_ws_api('search', post_data )
 
 		if not xml.find('status').text == 'OK':
@@ -287,25 +339,127 @@ class Webshare(object):
 			return [], False
 
 		result = []
+		seen_sizes = set()
 		remove_duplicated = self.cp.get_setting('remove_duplicated')
 
-#		total = int(xml.find('total').text)
 		for file in xml.findall('file'):
 			if file.find('password').text == '1':
 				continue
 
+			s = int(file.find('size').text)
 			if remove_duplicated:
-				s = int(file.find('size').text)
-				if any(filter(lambda v: v['size'] == s, result)):
+				if s in seen_sizes:
 					continue
+				seen_sizes.add(s)
 
 			result.append({
 				'title': file.find('name').text,
 				'ident': file.find('ident').text,
-				'size': int(file.find('size').text),
-				'img': file.find('img').text
+				'size': s,
+				'img': file.find('img').text,
+				'type': (file.findtext('type') or '').strip(),
+				'vp': int(file.findtext('positive_votes') or 0),
+				'vn': int(file.findtext('negative_votes') or 0)
 			})
 
-		return result, int(xml.find('total').text) > ((page*self.page_limit) + len(result))
+		return result, int(xml.find('total').text) > ((page * eff_limit) + len(result))
+
+	# #################################################################################################
+
+	def _parse_queue_files(self, xml):
+		result = []
+		files = xml.findall('file')
+		for f in files:
+			if f.findtext('password') == '1':
+				continue
+
+			result.append({
+				'title': f.findtext('name') or '',
+				'ident': f.findtext('ident') or '',
+				'size': int(f.findtext('size') or 0),
+				'img': f.findtext('img') or '',
+				'type': (f.findtext('type') or '').strip(),
+				'vp': int(f.findtext('positive_votes') or 0),
+				'vn': int(f.findtext('negative_votes') or 0)
+			})
+		return result, len(files)
+
+	# #################################################################################################
+
+	def get_queue(self, page=0, limit=None):
+		self.refresh_login_data()
+		eff_limit = int(limit) if limit else self.page_limit
+
+		post_data = {
+			'offset': page * eff_limit,
+			'limit': eff_limit
+		}
+		xml = self.call_ws_api('queue', post_data)
+
+		if xml.findtext('status') != 'OK':
+			msg = xml.findtext('message') or 'Unknown error'
+			self.cp.log_error('Webshare queue failed: %s' % msg)
+			raise WebshareApiError(self.cp._("Failed to load queue") + ": %s" % msg)
+
+		result, raw_count = self._parse_queue_files(xml)
+		total = int(xml.findtext('total') or 0)
+		has_next = raw_count > 0 and total > ((page * eff_limit) + raw_count)
+		return result, has_next
+
+	# #################################################################################################
+
+	def get_all_queue(self, max_items=1000):
+		self.refresh_login_data()
+		max_items = int(max_items) if max_items else 1000
+		result = []
+		offset = 0
+
+		while offset < max_items:
+			req_limit = max_items - offset
+			xml = self.call_ws_api('queue', {'offset': offset, 'limit': req_limit})
+
+			if xml.findtext('status') != 'OK':
+				msg = xml.findtext('message') or 'Unknown error'
+				self.cp.log_error('Webshare queue failed: %s' % msg)
+				raise WebshareApiError(self.cp._("Failed to load queue") + ": %s" % msg)
+
+			batch, raw_count = self._parse_queue_files(xml)
+			result.extend(batch)
+			total = int(xml.findtext('total') or 0)
+			if raw_count <= 0 or (offset + raw_count) >= total:
+				break
+			offset += raw_count
+
+		return result
+
+	# #################################################################################################
+
+	def queue_file(self, ident):
+		self.refresh_login_data()
+		xml = self.call_ws_api('queue_file', {'ident': ident})
+
+		if xml.findtext('status') != 'OK':
+			msg = xml.findtext('message') or 'Unknown error'
+			raise WebshareApiError(self.cp._("Failed to add item to queue") + ": %s" % msg)
+
+	# #################################################################################################
+
+	def dequeue_file(self, ident):
+		self.refresh_login_data()
+		xml = self.call_ws_api('dequeue_file', {'ident': ident})
+
+		if xml.findtext('status') != 'OK':
+			msg = xml.findtext('message') or 'Unknown error'
+			raise WebshareApiError(self.cp._("Failed to remove item from queue") + ": %s" % msg)
+
+	# #################################################################################################
+
+	def get_file_info_xml(self, ident):
+		self.refresh_login_data()
+		xml = self.call_ws_api('file_info', {'ident': ident})
+		if xml.findtext('status') != 'OK':
+			msg = xml.findtext('message') or 'Unknown error'
+			raise WebshareApiError(self.cp._("Failed to load file info") + ": %s" % msg)
+		return xml
 
 	# #################################################################################################

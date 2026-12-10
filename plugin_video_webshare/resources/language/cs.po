@@ -25,12 +25,12 @@ msgid "Wrong webshare login data provided"
 msgstr "Chybné přihlašovací údaje pro Webshare"
 
 #: plugin_video_webshare/webshare.py:217
-msgid "Webshare subscription expired. Only very low quality videos will play and seeking forward/backward will not work at all."
-msgstr "Webshare předplatné vypršelo. Přehrávání bude fungovat jen u videí s velmi nízkou kvalitou a přetáčení vpřed/vzad nebude fungovat vůbec."
+msgid "Webshare subscription expired.\nWith a free account, only lower-quality videos (up to ~3 Mbps depending on codec) will play and seeking will not work. The addon may also behave unpredictably - some files may fail to play, crash the player, or not display subtitles."
+msgstr "Webshare předplatné vypršelo.\nS free účtem přehrajete jen videa nižší kvality (do ~3 Mbps dle kodeku) bez možnosti přetáčení. Doplněk se navíc může chovat nepředvídatelně – některé soubory nepůjdou přehrát, shodí přehrávač nebo se nezobrazí titulky."
 
 #: plugin_video_webshare/webshare.py:219
-msgid "No webshare login data provided. Only very low quality videos will play and seeking forward/backward will not work at all."
-msgstr "Nebyly zadány přihlašovací údaje pro Webshare. Přehrávat se budou pouze videa ve velmi nízké kvalitě a posun vpřed/vzad nebude fungovat vůbec."
+msgid "No webshare login data provided.\nWith a free account, only lower-quality videos (up to ~3 Mbps depending on codec) will play and seeking will not work. The addon may also behave unpredictably - some files may fail to play, crash the player, or not display subtitles."
+msgstr "Nebyly zadány přihlašovací údaje pro Webshare.\nS free účtem přehrajete jen videa nižší kvality (do ~3 Mbps dle kodeku) bez možnosti přetáčení. Doplněk se navíc může chovat nepředvídatelně – některé soubory nepůjdou přehrát, shodí přehrávač nebo se nezobrazí titulky."
 
 #: plugin_video_webshare/webshare.py:234
 msgid "File is password protected"
@@ -77,3 +77,93 @@ msgstr "Vymaž sledované položky z webshare historie"
 
 msgid "Remove duplicated items"
 msgstr "Odstranit duplicitní položky"
+
+msgid "My download list"
+msgstr "Fronta Chci si stáhnout"
+
+msgid "Synced with 'My download list' on your Webshare.cz account. You can also add files conveniently on webshare.cz in a web browser."
+msgstr "Synchronizováno se seznamem 'Chci si stáhnout' na vašem účtu Webshare.cz. Soubory si sem můžete pohodlně přidávat i přes web na webshare.cz."
+
+msgid "Add to my download list"
+msgstr "Přidat do Chci si stáhnout"
+
+msgid "Remove from my download list"
+msgstr "Odebrat z Chci si stáhnout"
+
+msgid "Item added to my download list"
+msgstr "Položka byla přidána do Chci si stáhnout"
+
+msgid "Failed to load queue"
+msgstr "Nepodařilo se načíst frontu"
+
+msgid "Failed to add item to queue"
+msgstr "Nepodařilo se přidat položku do fronty"
+
+msgid "Failed to remove item from queue"
+msgstr "Nepodařilo se odebrat položku z fronty"
+
+msgid "Failed to load file info"
+msgstr "Nepodařilo se načíst informace o souboru"
+
+msgid "Size"
+msgstr "Velikost"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Audio"
+msgstr "Zvuk"
+
+msgid "Languages"
+msgstr "Jazyky"
+
+msgid "Duration"
+msgstr "Délka"
+
+msgid "Description"
+msgstr "Popis"
+
+msgid "Default search sort"
+msgstr "Výchozí řazení vyhledávání"
+
+msgid "Default download list sort"
+msgstr "Výchozí řazení fronty Chci si stáhnout"
+
+msgid "Sort results"
+msgstr "Řazení výsledků"
+
+msgid "[Sort: {mode}]"
+msgstr "[Řazení: {mode}]"
+
+msgid "Queue order"
+msgstr "Pořadí ve frontě"
+
+msgid "Rating"
+msgstr "Hodnocení"
+
+msgid "Relevance"
+msgstr "Relevance"
+
+msgid "Newest first"
+msgstr "Od nejnovějších"
+
+msgid "Largest first"
+msgstr "Od největších"
+
+msgid "Smallest first"
+msgstr "Od nejmenších"
+
+msgid "A-Z"
+msgstr "A-Z"
+
+msgid "Z-A"
+msgstr "Z-A"
+
+msgid "Alphabetical"
+msgstr "Podle abecedy"
+
+msgid "Premium expiration"
+msgstr "Expirace předplatného"
+
+msgid "Expired / Free"
+msgstr "Vypršelo / Free"
