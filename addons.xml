@@ -40,7 +40,7 @@
 <addon id="plugin.video.tvtipsport" name="TV Tipsport" version="1.1" hash="85f54499c67c7cd0d9722ada393286e5" rhash="7145d7126d5fe6655489cd9f0d36e145" />
 <addon id="plugin.video.videacesky.cz" name="videacesky.cz" version="1.4.2" hash="2e3d511558b73d6ab24f35b703142716" rhash="2e3d511558b73d6ab24f35b703142716" />
 <addon id="plugin.video.voyo" name="VOYO" version="1.14" hash="a47904376bbdc34f4601b773b9983f65" rhash="bb2646e95a422e495e6fd7105b7f3700" />
-<addon id="plugin.video.webshare" name="Webshare.cz" version="1.8" hash="803dbf9e36598f70a807979c3088e17a" rhash="1e9184c3a0e9471bd52833d439d08bbd" />
+<addon id="plugin.video.webshare" name="Webshare.cz" version="2.0" hash="a1a5465cf67e7b68884ae23e6e88658d" rhash="0424d3443995652014a24bf90275fd02" />
 <addon id="plugin.video.yt" name="YouTube" version="3.6" hash="e3c5d91eb2cb9bbd5a5c855e7ea79e15" rhash="76bd66ceb52e56d8f2951400a1a35b45" />
 <addon id="tools.archivczsk" name="Addons base" version="3.33" hash="8214868abe09dbfde8b261a6be7cb95c" rhash="8a56e6e202aab40ce0e6868ef016e851" />
 <addon id="tools.cenc" name="Content encryption support" version="1.15" hash="49a402b1efdcacf1a3d2d93798e4b4a8" rhash="49a402b1efdcacf1a3d2d93798e4b4a8" />
