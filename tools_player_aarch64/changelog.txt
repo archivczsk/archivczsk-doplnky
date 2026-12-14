@@ -1,3 +1,6 @@
+1.10 - 09.12.2026
+- disable TLS verification for ffmpeg/exteplayer3
+
 1.9 - 09.12.2026
 - exteplayer3 updated to version 189
 
