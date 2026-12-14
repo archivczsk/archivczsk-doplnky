@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 
 import base64
-import struct
 import os
 from .cdm import cdm, deviceconfig
 from Plugins.Extensions.archivCZSK.engine import client
 from Plugins.Extensions.archivCZSK.archivczsk import ArchivCZSK
 from ..pssh import parse_cenc_init, cenc_init
+
+DATA_PATH = ArchivCZSK.get_addon('tools.cenc').get_info('data_path')
 
 class DummyLogger(object):
 	def debug(*args, **kwargs):
@@ -40,10 +41,19 @@ class WvDecrypt(object):
 			self.cdm = cdm.Cdm(DummyLogger())
 
 		self.device_config = deviceconfig.DeviceConfig()
-		if self.device_config.load_custom_device(ArchivCZSK.get_addon('tools.cenc').get_info('data_path')):
-			self.cdm.logger.info("Loaded custom CDM device informations")
-		else:
-			self.cdm.logger.info("Using build in CDM device informations")
+
+		try:
+			wv_device_name = os.path.join(DATA_PATH, list(sorted(filter(lambda x: x.endswith('.wvd'), next(os.walk(DATA_PATH))[2])))[0])
+		except:
+			wv_device_name = None
+
+		try:
+			if os.path.isfile(wv_device_name) and self.device_config.load_custom_device(wv_device_name):
+				client.log.info("[WV] Loaded custom CDM device from file: %s" % os.path.basename(wv_device_name))
+			else:
+				client.log.info("[WV] Using build in CDM device")
+		except Exception as e:
+			client.log.error("[WV] Failed to open custom CDM device: %s - using build in CDM device as backup" % str(e))
 
 
 	def check_pssh(self, pssh_b64):

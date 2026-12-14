@@ -1,5 +1,6 @@
 from base64 import b64decode
 import os
+import struct
 
 class DeviceConfig:
 	def __init__(self):
@@ -13,17 +14,31 @@ class DeviceConfig:
 		self.vmp = False
 		self.device_vmp_blob = None
 
-	def load_custom_device(self, path):
-		file_client_id = file_name = os.path.join(path, 'client_id.bin')
-		file_private_key = os.path.join(path, 'private_key.pem')
+	def load_custom_device(self, wvd_path):
+		"""Load a version 2 WVD file, raising ValueError if it is malformed."""
+		with open(wvd_path, 'rb') as f:
+			header = f.read(7)
+			if len(header) != 7 or header[:3] != b'WVD':
+				raise ValueError('Invalid WVD header')
+			if header[3:4] != b'\x02':
+				raise ValueError('Unsupported WVD version')
 
-		if os.path.isfile(file_client_id) and os.path.isfile(file_private_key):
-			with open(file_client_id, 'rb') as f:
-				self.device_client_id_blob = f.read()
+			def read_field(name):
+				length = f.read(2)
+				if len(length) != 2:
+					raise ValueError('Missing WVD %s length' % name)
+				length = struct.unpack('>H', length)[0]
+				data = f.read(length)
+				if not length or len(data) != length:
+					raise ValueError('Invalid WVD %s' % name)
+				return data
 
-			with open(file_private_key, 'rb') as f:
-				self.device_private_key = f.read()
+			private_key = read_field('private key')
+			client_id = read_field('client ID')
 
-			return True
-
-		return False
+		self.device_private_key = private_key
+		self.device_client_id_blob = client_id
+		self.private_key_available = True
+		self.vmp = False
+		self.device_vmp_blob = None
+		return True
