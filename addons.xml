@@ -44,9 +44,9 @@
 <addon id="plugin.video.yt" name="YouTube" version="3.6" hash="e3c5d91eb2cb9bbd5a5c855e7ea79e15" rhash="76bd66ceb52e56d8f2951400a1a35b45" />
 <addon id="tools.archivczsk" name="Addons base" version="3.33" hash="8214868abe09dbfde8b261a6be7cb95c" rhash="8a56e6e202aab40ce0e6868ef016e851" />
 <addon id="tools.cenc" name="Content encryption support" version="1.15" hash="49a402b1efdcacf1a3d2d93798e4b4a8" rhash="49a402b1efdcacf1a3d2d93798e4b4a8" />
-<addon id="tools.player.aarch64" name="Exteplayer3 and ffmpeg for AARCH64" version="1.9" arch="aarch64" hash="6deda13aaef7912f050ecbb191ab6f2c" rhash="6deda13aaef7912f050ecbb191ab6f2c" />
-<addon id="tools.player.armv7l" name="Exteplayer3 and ffmpeg for ARM" version="1.9" arch="armv7l" hash="2ef9ff2f681bfda01fcdfcafe499ded3" rhash="2ef9ff2f681bfda01fcdfcafe499ded3" />
-<addon id="tools.player.mips" name="Exteplayer3 and ffmpeg for MIPS" version="1.9" arch="mips" hash="37140804fc89a22ffcf831009a3ae172" rhash="37140804fc89a22ffcf831009a3ae172" />
+<addon id="tools.player.aarch64" name="Exteplayer3 and ffmpeg for AARCH64" version="1.10" arch="aarch64" hash="9cd3edb863e886d5dfd32320152c0f6f" rhash="9cd3edb863e886d5dfd32320152c0f6f" />
+<addon id="tools.player.armv7l" name="Exteplayer3 and ffmpeg for ARM" version="1.10" arch="armv7l" hash="5abcd3f524959fad35fc1fc8918efd48" rhash="5abcd3f524959fad35fc1fc8918efd48" />
+<addon id="tools.player.mips" name="Exteplayer3 and ffmpeg for MIPS" version="1.10" arch="mips" hash="4f03f6702d369e70da389b8938e446fc" rhash="4f03f6702d369e70da389b8938e446fc" />
 <addon id="tools.xbmc" name="xbmc addons helper" version="1.5" hash="3c13f673a3cb346c95846cbe7444f300" rhash="3c13f673a3cb346c95846cbe7444f300" />
 <addon id="plugin.video.archivo2tv" name="Archív O2TV" version="0" supported="no"><extension point="archivczsk.addon.metadata"><broken>Prevádzka služby O2TV bola ukončená. Pokračovaním je služba Oneplay.</broken></extension></addon>
 <addon id="plugin.video.eurosport" name="Eurosport player" version="0" supported="no"><extension point="archivczsk.addon.metadata"><broken>Prevádzka služby eurosport player bola ukončená.</broken></extension></addon>
