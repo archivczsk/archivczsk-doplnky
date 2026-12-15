@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from tools_archivczsk.contentprovider.archivczsk_provider import ArchivCZSKContentProvider
+from tools_archivczsk import ArchivCZSKContentProvider
 from .http_handler import TVNovaHTTPRequestHandler
 from .provider import TVNovaContentProvider
 

@@ -1,3 +1,6 @@
+2.27: 15.12.2026
+- úprava po zmenách v závislostiach doplnku
+
 2.26: 30.11.2026
 - nový spôsob voľby použitého prehrávača
 

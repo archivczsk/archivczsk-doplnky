@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from tools_archivczsk.contentprovider.archivczsk_provider import ArchivCZSKContentProvider
+from tools_archivczsk import ArchivCZSKContentProvider
 from .provider import TellyContentProvider
 from .httphandler import TellyHTTPRequestHandler
 

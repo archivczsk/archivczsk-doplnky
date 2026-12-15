@@ -7,8 +7,7 @@ from .cdm.device import Device
 from .cdm.system.pssh import PSSH
 from .cdm.system.util import Util
 
-from Plugins.Extensions.archivCZSK.engine import client
-from Plugins.Extensions.archivCZSK.archivczsk import ArchivCZSK
+from tools_archivczsk import ArchivCZSK, client
 
 DATA_PATH = ArchivCZSK.get_addon('tools.cenc').get_info('data_path')
 

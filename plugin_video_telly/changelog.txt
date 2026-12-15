@@ -1,3 +1,6 @@
+1.16: 15.12.2026
+    - úprava po zmenách v závislostiach doplnku
+
 1.15: 30.11.2026
     - nový spôsob voľby použitého prehrávača
 

@@ -1,3 +1,6 @@
+1.10 - 15.12.2026
+- úprava po zmenách v závislostiach doplnku
+
 1.9 - 01.04.2025
 - oprava pádu ak stránka neobsahuje video
 

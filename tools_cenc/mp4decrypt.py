@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 import os
 import ctypes
+from ctypes.util import find_library
 from binascii import unhexlify
 from .pssh import cenc_init
 
 API_LEVEL = 1
 
 mp4modify_lib = None
-libc = ctypes.CDLL(ctypes.util.find_library('c'))
+libc = ctypes.CDLL(find_library('c'))
 libc.free.argtypes = (ctypes.c_void_p,)
 libc.free.restype = None
 

@@ -1,3 +1,6 @@
+1.19.0:
+- úprava po zmenách v závislostiach doplnku
+
 1.18.1:
 - oprava pádov pre python 2
 

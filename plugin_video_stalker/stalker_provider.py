@@ -12,7 +12,7 @@ except:
 	from urllib import quote
 	is_py3 = False
 
-from Plugins.Extensions.archivCZSK.engine import client
+from tools_archivczsk import client
 
 from tools_xbmc.contentprovider.provider import ContentProvider
 from datetime import datetime, timedelta

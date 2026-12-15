@@ -1,3 +1,6 @@
+1.6.0:
+- úprava po zmenách v závislostiach doplnku
+
 1.5.0:
 - oprava pádu pri písmenách s diakritikou
 - prehrávanie youtube videí priamo pomocou Youtube doplnku

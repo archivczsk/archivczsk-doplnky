@@ -1,3 +1,6 @@
+2.1: 15.12.2026
+- úprava po zmenách v závislostiach doplnku
+
 2.0: 10.12.2026
 - pridaná podpora online fronty účtu Webshare „Chcem si stiahnuť“ (synchronizovaná s webshare.cz)
 - pridané zoradenie fronty „Chcem si stiahnuť“ priamo v zozname aj v nastaveniach

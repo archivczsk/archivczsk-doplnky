@@ -1,3 +1,6 @@
+1.8 - 19.12.2026
+- úprava po zmenách v závislostiach doplnku
+
 1.7 - 19.12.2026
 - nová sekcia Knižnica: filmy, seriály a dokumenty na požiadanie v rovnakom členení ako na webe, vrátane katalógov
   jednotlivých poskytovateľov a vyhľadávania

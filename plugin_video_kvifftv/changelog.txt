@@ -1,3 +1,6 @@
+1.5: 15.12.2026
+- úprava po zmenách v závislostiach doplnku
+
 1.4: 14.01.2026
 - úprava inicializácie po zmenách v závislostiach doplnku
 

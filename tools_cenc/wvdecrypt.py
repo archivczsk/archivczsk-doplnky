@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from Plugins.Extensions.archivCZSK.engine import client
+from tools_archivczsk import client
 import traceback
 
 try:

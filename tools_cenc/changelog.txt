@@ -1,3 +1,6 @@
+1.16 - 15.12.2026
+- some modifications to allow running addon under ConAAR
+
 1.15 - 14.11.2026
 - support PlayReady with legacy PyCrypto 2.5 using the existing cryptography dependency
 - make playready DRM compatible with python 2.7

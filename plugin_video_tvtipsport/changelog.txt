@@ -1,3 +1,6 @@
+1.2: 15.12.2026
+- úprava po zmenách v závislostiach doplnku
+
 1.1: 03.11.2026
 - oprava prehrávania
 - pridanie záznamov zo slovenskej verzie

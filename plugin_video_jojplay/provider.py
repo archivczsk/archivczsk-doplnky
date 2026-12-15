@@ -7,7 +7,7 @@ from tools_archivczsk.http_handler.hls import stream_key_to_hls_url
 from tools_archivczsk.http_handler.dash import stream_key_to_dash_url
 from functools import partial
 
-from Plugins.Extensions.archivCZSK.colors import DeleteColors
+from tools_archivczsk.string_utils import DeleteColors
 
 from time import time
 from .jojplay import JojPlay

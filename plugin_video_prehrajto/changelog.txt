@@ -1,3 +1,6 @@
+1.7: 15.12.2026
+- úprava po zmenách v závislostiach doplnku
+
 1.6: 31.03.2026
 - pridanie API pre iné doplnky
 - pridanie filtrovania duplicitných položiek pri vyhľadávaní

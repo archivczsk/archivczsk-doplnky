@@ -24,8 +24,9 @@ import traceback
 
 from .fake_config import config
 
-from Plugins.Extensions.archivCZSK.engine.client import log
-print = lambda *args: log.debug(' '.join( [str(x) for x in args]))
+from tools_archivczsk import client
+
+print = lambda *args: client.log.debug(' '.join( [str(x) for x in args]))
 
 #####
 

@@ -1,3 +1,6 @@
+3.7: 15.12.2026
+- úprava po zmenách v závislostiach doplnku
+
 3.6: 26.11.2026
 - zobrazení popisu videa přes tlačítko Info ve výpisu videí (dá se vypnout v nastavení)
 - přidané zobrazení souvisejících videí a komentářů do kontextového menu videa

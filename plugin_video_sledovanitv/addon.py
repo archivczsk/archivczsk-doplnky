@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from tools_archivczsk.contentprovider.archivczsk_provider import ArchivCZSKContentProvider
+from tools_archivczsk import ArchivCZSKContentProvider
 from .provider import SledovaniTVContentProvider
 from .http_handler import SledovaniTVHTTPRequestHandler
 

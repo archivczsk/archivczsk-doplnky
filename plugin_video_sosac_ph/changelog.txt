@@ -1,3 +1,6 @@
+2.14: 15.12.2026
+- úprava po zmenách v závislostiach doplnku
+
 2.13: 12.10.2026
 - oprava pádu ak stream obsahuje v popise neplatné rozlíšenie
 

@@ -1,3 +1,6 @@
+2.11: 15.12.2026
+- úprava po zmenách v závislostiach doplnku
+
 2.10: 02.04.2026
 - added search API for other addons
 

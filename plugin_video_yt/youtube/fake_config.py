@@ -1,4 +1,4 @@
-from Plugins.Extensions.archivCZSK.archivczsk import ArchivCZSK
+from tools_archivczsk import ArchivCZSK
 
 class FakeYtConfig(object):
 	def __init__(self, value=None):

@@ -1,3 +1,6 @@
+2.10 - 15.12.2026
+    - úprava po zmenách v závislostiach doplnku
+
 2.9 - 03.11.2026
     - pridanie podpory pre prihlásenie jednorázovým heslom zaslaným na email
 

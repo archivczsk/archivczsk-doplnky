@@ -3,7 +3,7 @@
 # This code is based on https://github.com/Saros72/kodirepo/tree/main/repo-19/plugin.video.autosalontv from saros
 # Thank you!
 
-from Plugins.Extensions.archivCZSK.engine import client
+from tools_archivczsk import client
 
 import re, sys
 try:

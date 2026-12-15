@@ -1,3 +1,6 @@
+2026-12-15 - 2.33
+- úprava po zmenách v závislostiach doplnku
+
 2026-11-30 - 2.32
 - nový spôsob voľby použitého prehrávača
 

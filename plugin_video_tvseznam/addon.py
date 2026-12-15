@@ -11,7 +11,7 @@
 
 import re,sys,os,string,time,datetime,requests,unicodedata
 from Plugins.Extensions.archivCZSK.engine.client import add_dir, add_video
-from Plugins.Extensions.archivCZSK.engine import client
+from tools_archivczsk import client
 
 try:
 	from urllib import unquote_plus

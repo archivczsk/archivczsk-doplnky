@@ -3,8 +3,7 @@
 import base64
 import os
 from .cdm import cdm, deviceconfig
-from Plugins.Extensions.archivCZSK.engine import client
-from Plugins.Extensions.archivCZSK.archivczsk import ArchivCZSK
+from tools_archivczsk import ArchivCZSK, client
 from ..pssh import parse_cenc_init, cenc_init
 
 DATA_PATH = ArchivCZSK.get_addon('tools.cenc').get_info('data_path')
@@ -48,7 +47,7 @@ class WvDecrypt(object):
 			wv_device_name = None
 
 		try:
-			if os.path.isfile(wv_device_name) and self.device_config.load_custom_device(wv_device_name):
+			if wv_device_name and os.path.isfile(wv_device_name) and self.device_config.load_custom_device(wv_device_name):
 				client.log.info("[WV] Loaded custom CDM device from file: %s" % os.path.basename(wv_device_name))
 			else:
 				client.log.info("[WV] Using build in CDM device")
