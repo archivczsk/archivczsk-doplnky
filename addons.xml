@@ -12,7 +12,7 @@
 <addon id="plugin.video.kvifftv" name="Kviff.tv" version="1.4" hash="a2fa2eb91a9dccb5195c36a74d0704c4" rhash="fad69883ce04e89fba2dcbb188cee280" />
 <addon id="plugin.video.magiogo" name="Magio TV" version="1.37" hash="5cb2c3fde06d38a19992f9f40e47d54e" rhash="1601dae41c9167c8d914bd6b9dbf48c3" />
 <addon id="plugin.video.markiza" name="Markíza" version="2.15" hash="3b8f006e76accd22825fe5209e29d600" rhash="86d41e2a21adbaa640f5224ccda19104" />
-<addon id="plugin.video.max" name="HBO Max" version="1.16" hash="0883c4556028a2c45d6e342dd30dedf1" rhash="6dec7b365eefcd1b5968d70fa919f0de" />
+<addon id="plugin.video.max" name="HBO Max" version="1.17" hash="9eebc9c16981f41f59bcef367dfa1e07" rhash="16665bb2684cdb8a667aa8f029df5126" />
 <addon id="plugin.video.mtr.sk" name="Mestská TV Ružomberok" version="1.4.0" hash="3448d87e3a93b98bd90cf2ddcca421f5" rhash="3448d87e3a93b98bd90cf2ddcca421f5" />
 <addon id="plugin.video.novaplus" name="TV Nova" version="3.16" hash="7924b5f8cf64cd93abd3cf5995bb3167" rhash="013563f1f0963fbd28cfc66fbf01af43" />
 <addon id="plugin.video.oneplay" name="Oneplay" version="1.35" hash="fbd024f114124f4ef603902b3b6f3306" rhash="3eea21ed3d7061c468aa4851e1e00bfc" />
