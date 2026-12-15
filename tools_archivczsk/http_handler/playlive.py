@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
 
-from Plugins.Extensions.archivCZSK.archivczsk import ArchivCZSK
+from .. import ArchivCZSK
 import base64
 from .template import HTTPRequestHandlerTemplate
 from time import time
-import subprocess
-import select
 import os
 
 # #################################################################################################

@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 
-import os, base64, struct
-from Plugins.Extensions.archivCZSK.engine.httpserver import AddonHttpRequestHandler
-from ..cache import SimpleAutokeyExpiringCache
-from ..contentprovider.archivczsk_provider import _icon
+import os, base64, struct, sys
+from .. import AddonHttpRequestHandler
 from ..player.installer import get_archivczsk_exteplayer3_dir
+from ..cache import SimpleAutokeyExpiringCache
 from ..compat import parse_qs, urlparse, unquote
 import json
 
@@ -66,7 +65,9 @@ class HTTPRequestHandlerTemplate(AddonHttpRequestHandler):
 
 				error_ts_file = '/tmp/error-%d.ts' % int(time())
 
-				cmd = "-r 1 -loop 1 -i %s -vf drawtext=text='{}':x=(w-tw)/2:y=4*(h-th)/5:fontsize=36:fontcolor=yellow:fontfile=/usr/share/fonts/DejaVuSans.ttf -c:v libx264 -pix_fmt yuv420p -preset ultrafast -tune stillimage -t 200ms -f mpegts %s" % (_icon('error.jpg'), error_ts_file)
+				error_file_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'resources', 'picture', 'error.jpg'))
+
+				cmd = "-r 1 -loop 1 -i %s -vf drawtext=text='{}':x=(w-tw)/2:y=4*(h-th)/5:fontsize=36:fontcolor=yellow:fontfile=/usr/share/fonts/DejaVuSans.ttf -c:v libx264 -pix_fmt yuv420p -preset ultrafast -tune stillimage -t 200ms -f mpegts %s" % (error_file_path, error_ts_file)
 				cmd = [HTTPRequestHandlerTemplate.get_ffmpeg_path()] + cmd.split(' ')
 				cmd[8] = cmd[8].format(str(e).replace('\n', ' ').replace(':', '\\:').replace('"', '\"').replace("'", "\'"))
 

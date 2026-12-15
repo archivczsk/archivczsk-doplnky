@@ -38,7 +38,8 @@ except:
 	USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/106.0.0.0 Safari/537.36'
 
 try:
-	from Plugins.Extensions.archivCZSK.engine.client import log
+	from .compat import client
+	log = client.log
 except:
 	# to make it run also without archivczsk
 	class log:

@@ -22,7 +22,12 @@
 # */
 import os, re, sys, traceback
 
-from Plugins.Extensions.archivCZSK.colors import DeleteColors
+try:
+	from Plugins.Extensions.archivCZSK.colors import DeleteColors
+except ImportError:
+	def DeleteColors(text):
+		text = re.sub(r'\[/?(?:B|I|COLOR(?: [^]]+)?)\]', '', text, flags=re.IGNORECASE)
+		return text.replace('[CR]', '\n')
 
 try:
 	from htmlentitydefs import name2codepoint as n2cp

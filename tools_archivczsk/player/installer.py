@@ -1,8 +1,19 @@
 # -*- coding: utf-8 -*-
 
-from Plugins.Extensions.archivCZSK.archivczsk import ArchivCZSK
-from Plugins.Extensions.archivCZSK.engine.client import config, log
-from Plugins.Extensions.archivCZSK.engine.tools.stbinfo import stbinfo
+try:
+	from Plugins.Extensions.archivCZSK.engine.client import config
+except:
+	config = None
+
+try:
+	from Plugins.Extensions.archivCZSK.engine.tools.stbinfo import stbinfo
+except:
+	class stbinfo:
+		hw_arch = None
+
+from .. import ArchivCZSK, client
+log = client.log
+
 import os, traceback
 
 EXTEPLAYER3_BIN_PATH = '/usr/bin/exteplayer3'
@@ -83,6 +94,9 @@ def check_installed_exteplayer3(cfg_element=None):
 		log.error(traceback.format_exc())
 
 def run_exteplayer3_check_service():
+	if config is None:
+		return
+
 	if config.plugins.archivCZSK.videoPlayer.replace_exteplayer3.value and os.path.islink(EXTEPLAYER3_BIN_PATH) and get_exteplayer3_version(EXTEPLAYER3_BIN_PATH) is None:
 		log.error('Installed exteplayer3 binary is not working properly - keeping original version')
 		uninstall_exteplayer3()

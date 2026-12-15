@@ -1,3 +1,6 @@
+3.34 - 15.12.2026
+    - added support for ConAAR - console based ArchivCZSK emulator used to develop addons
+
 3.33 - 09.12.2026
     - pick only best video stream when doing TS conversion
 

@@ -1,7 +1,21 @@
 # -*- coding: utf-8 -*-
-from Plugins.Extensions.archivCZSK.engine import client
-from Plugins.Extensions.archivCZSK.archivczsk import ArchivCZSK
-from Plugins.Extensions.archivCZSK.engine.player.info import videoPlayerInfo
+from .. import ArchivCZSK
+try:
+	from Plugins.Extensions.archivCZSK.engine.player.info import videoPlayerInfo
+except:
+	class videoPlayerInfo:
+		@staticmethod
+		def getExteplayer3Features():
+			return {}
+
+		@staticmethod
+		def getAvailablePlayersRefs():
+			return [4097]
+
+		@staticmethod
+		def getPlayerNameByStype(player_ref):
+			return {4097: "Enigma2 default"}.get(player_ref, "Unknown")
+
 __addon__ = ArchivCZSK.get_addon('tools.archivczsk')
 
 def _(id):

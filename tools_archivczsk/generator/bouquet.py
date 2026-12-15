@@ -5,7 +5,7 @@ import threading, requests, traceback, time
 import json
 from hashlib import md5
 from base64 import b64encode
-from Plugins.Extensions.archivCZSK.engine import client
+from .. import client
 from Plugins.Extensions.archivCZSK.engine.tools.stbinfo import stbinfo
 from Plugins.Extensions.archivCZSK.engine.player.info import auto_used_player2stype
 from .lamedb import lameDB

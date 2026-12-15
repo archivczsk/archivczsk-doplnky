@@ -1,41 +1,4 @@
-# fix updater in ArchivCZSK 3.5.4
-from .player.installer import run_exteplayer3_check_service
-run_exteplayer3_check_service()
-
-try:
-	from Plugins.Extensions.archivCZSK.version import version
-
-	if version == '3.5.4':
-		# this version has broken archiv updater - do monkey patch to fix it
-		from Plugins.Extensions.archivCZSK.engine.tools.logger import log
-		from Plugins.Extensions.archivCZSK.engine.tools import util
-		from Plugins.Extensions.archivCZSK.engine.updater import ArchivUpdater
-
-		def checkUpdateStarted_fixed(self):
-			xmlroot = self.downloadUpdateXml()
-
-			if xmlroot != None:
-				local_version = version
-				self.remote_version = xmlroot.attrib.get('version') or '0'
-				self.remote_date = xmlroot.attrib.get('date')
-
-				log.logDebug("ArchivUpdater remote date: '%s'" % self.remote_date )
-				log.logDebug("ArchivUpdater version local/remote: %s/%s" % (local_version, self.remote_version))
-
-				if util.check_version(local_version, self.remote_version):
-					self.needUpdate = True
-				else:
-					self.needUpdate = False
-
-			self.run_next(self.checkUpdateFinished, "New version found" if self.needUpdate else "No update found")
-
-		log.info("Installing fixed version of checkUpdateStarted")
-		ArchivUpdater.checkUpdateStarted = checkUpdateStarted_fixed
-
-except:
-	import traceback
-	print( traceback.format_exc() )
-
+import sys
 
 class SafeDict(object):
 	def __init__(self, data):
@@ -66,3 +29,24 @@ class SafeDict(object):
 
 	def __repr__(self):
 		return "SafeDict({})".format(self._data)
+
+
+"""Select host-specific ArchivCZSK interfaces."""
+if 'conaar.host' in sys.modules:
+	from conaar.host import ArchivCZSK, client
+	from conaar.httpserver import AddonHttpRequestHandler
+else:
+	from Plugins.Extensions.archivCZSK.engine import client
+	from Plugins.Extensions.archivCZSK.archivczsk import ArchivCZSK
+	from Plugins.Extensions.archivCZSK.engine.httpserver import AddonHttpRequestHandler
+
+
+def ArchivCZSKContentProvider(*args, **kwargs):
+	if 'conaar.host' in sys.modules:
+		from .contentprovider.conaar_provider import ConaarContentProvider
+		return ConaarContentProvider(*args, **kwargs)
+	from .contentprovider.archivczsk_provider import ArchivCZSKContentProvider as CoreContentProvider
+	return CoreContentProvider(*args, **kwargs)
+
+from .player.installer import run_exteplayer3_check_service
+run_exteplayer3_check_service()
