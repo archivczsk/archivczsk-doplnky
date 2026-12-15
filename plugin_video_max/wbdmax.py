@@ -69,6 +69,7 @@ class WBDMax(object):
 			return self.app_version
 
 		try:
+			raise Exception("Don't fetch app version from web, because it blocks login. If built in version stops working, then we need another workaround.")
 			self.cp.log_debug("Requesting APP version from web")
 			self.app_version = self.req_session.get('https://i.mjh.nz/.apk/max.version').text.strip()
 			self.cp.log_debug("APP version from web: %s" % self.app_version)
