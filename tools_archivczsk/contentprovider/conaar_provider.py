@@ -97,7 +97,11 @@ class ConaarContentProvider(object):
 		provider.log_debug = self.host.log.debug
 		provider.log_info = self.host.log.info
 		provider.log_error = self.host.log.error
-		provider.log_exception = self.host.log.exception
+		provider.log_exception = self.log_exception
+
+	def log_exception(self):
+		# addons call log_exception() without arguments, but Logger.exception() requires a message
+		self.host.log.exception('Exception caught')
 
 	def unsupported(self, *args, **kwargs):
 		raise AddonErrorException('This host feature is not supported by conaar')
