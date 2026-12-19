@@ -293,3 +293,120 @@ msgstr "Skylink pro tento kanál neposkytuje internetový stream."
 
 msgid "Show only channels included in my subscription"
 msgstr "Zobrazit jen kanály z mého předplatného"
+
+msgid "Library"
+msgstr "Knihovna"
+
+msgid "Films, series and documentaries on demand"
+msgstr "Filmy, seriály a dokumenty na vyžádání"
+
+msgid "Failed to load the library: %s"
+msgstr "Nepodařilo se načíst knihovnu: %s"
+
+msgid "Nothing here."
+msgstr "Nic tu není."
+
+msgid "Home"
+msgstr "Úvod"
+
+msgid "Video library"
+msgstr "Videotéka"
+
+msgid "Other providers"
+msgstr "Další poskytovatelé"
+
+msgid "By genre"
+msgstr "Podle žánru"
+
+msgid "Season %s"
+msgstr "Řada %s"
+
+msgid "This title is not part of your subscription."
+msgstr "Tento titul není součástí vašeho předplatného."
+
+msgid "This title is not available right now."
+msgstr "Tento titul momentálně není dostupný."
+
+msgid "All"
+msgstr "Vše"
+
+msgid "People"
+msgstr "Lidé"
+
+msgid "Travel and lifestyle"
+msgstr "Cestování a životní styl"
+
+msgid "Western"
+msgstr "Western"
+
+msgid "Humour"
+msgstr "Humor"
+
+msgid "Similar titles"
+msgstr "Podobné tituly"
+
+msgid "Action"
+msgstr "Akční"
+
+msgid "Adventure"
+msgstr "Dobrodružné"
+
+msgid "Animation"
+msgstr "Animované"
+
+msgid "Biography"
+msgstr "Životopisné"
+
+msgid "Combat"
+msgstr "Bojové sporty"
+
+msgid "Comedy"
+msgstr "Komedie"
+
+msgid "Crime"
+msgstr "Krimi"
+
+msgid "Drama"
+msgstr "Dramata"
+
+msgid "Family"
+msgstr "Rodinné"
+
+msgid "Fantasy"
+msgstr "Fantasy"
+
+msgid "History"
+msgstr "Historické"
+
+msgid "Horror"
+msgstr "Horory"
+
+msgid "Musical"
+msgstr "Muzikály"
+
+msgid "Mystery"
+msgstr "Mysteriózní"
+
+msgid "Nature"
+msgstr "Příroda"
+
+msgid "Other"
+msgstr "Ostatní"
+
+msgid "Romance"
+msgstr "Romantické"
+
+msgid "Science Fiction"
+msgstr "Sci-fi"
+
+msgid "Suspense"
+msgstr "Napětí"
+
+msgid "Talk Show"
+msgstr "Talk show"
+
+msgid "Thriller"
+msgstr "Thrillery"
+
+msgid "War"
+msgstr "Válečné"

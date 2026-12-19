@@ -27,6 +27,18 @@ import uuid
 from time import time, strftime, strptime, gmtime
 
 try:
+	from urllib.parse import quote
+except ImportError:
+	from urllib import quote
+
+def quote_path(text, safe=''):
+	"""Encodes a name for use in the URL path (the names contain spaces and commas)."""
+	if not isinstance(text, bytes):
+		text = text.encode('utf-8')
+	return quote(text, safe=safe)
+
+
+try:
 	# on Python 2 the first strptime may fail when called by several threads at once
 	import _strptime
 	del _strptime
@@ -38,10 +50,13 @@ LOGIN_URL = 'https://m7.login.solocoo.tv/login'
 
 # Build number. It is written to the log and changes with every package, so the log shows
 # which build is running. A build change also forces one new schedule export.
-ADDON_BUILD = 11
+ADDON_BUILD = 15
 
 APP_VERSION = '13.3'
 FEATURE_LEVEL = 8
+
+# how many library items are loaded per page
+LIBRARY_PAGE = 40
 
 # the server accepts only schedule times aligned to quarter hours
 EPG_ALIGN = 900
@@ -915,6 +930,52 @@ class SkylinkApi(object):
 
 		epg = data.get('epg')
 		return epg if isinstance(epg, dict) else data
+
+	# ##############################################################################################################
+	# library (video on demand) - the same pages and queries the web player uses
+
+	def get_navigation(self):
+		"""Main menu of the service - from the profile (ui.nav)."""
+		data = self._api('/v1/profile')
+		nav = (data.get('ui') or {}).get('nav') if isinstance(data, dict) else None
+		return [n for n in (nav or []) if isinstance(n, dict)]
+
+	def get_discovery(self, name):
+		"""Rows of one page of the web (home page, provider page, genre page)."""
+		data = self._api('/v1/discovery/' + quote_path(name))
+		rows = data.get('rows') if isinstance(data, dict) else None
+		return [r for r in (rows or []) if isinstance(r, dict)]
+
+	def get_collection(self, name, group=None, sort=None, asset=None):
+		"""Sub-lists of a collection - genres of a catalogue or seasons of a series."""
+		params = {'group': group or 'default', 'sort': sort or 'default'}
+		if asset:
+			params['asset'] = asset
+		data = self._api('/v1/collections/' + quote_path(name, ','), params=params)
+		items = data.get('collection') if isinstance(data, dict) else None
+		return [c for c in (items or []) if isinstance(c, dict)]
+
+	def get_asset_page(self, query, sort=None, start=None, limit=LIBRARY_PAGE):
+		"""One page of items for a query. Returns (items, start of the next page)."""
+		params = {'query': query, 'limit': limit}
+		if sort:
+			params['sort'] = sort
+		if start:
+			params['from'] = start
+
+		data = self._api('/v1/assets', params=params)
+		if not isinstance(data, dict):
+			return [], None
+
+		return [a for a in (data.get('assets') or []) if isinstance(a, dict)], data.get('nextAsset')
+
+	def search(self, keyword):
+		"""Search - returns result groups (broadcast, archive, library), each with its items."""
+		data = self._api('/v1/search', params={'query': keyword})
+		items = data.get('collection') if isinstance(data, dict) else None
+		return [c for c in (items or []) if isinstance(c, dict)]
+
+	# ##############################################################################################################
 
 	def get_devices(self):
 		"""Devices registered on the account."""

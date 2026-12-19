@@ -10,6 +10,7 @@
 # like the other live TV addons.
 
 import base64
+import re
 from time import time, strftime, localtime
 from hashlib import md5
 from binascii import crc32
@@ -42,6 +43,26 @@ DESCRIPTION_LIMIT = 400
 # programme thumbnail size - without it the server returns the original, which the receiver can't load
 PREVIEW_WIDTH = 256
 PREVIEW_HEIGHT = 144
+
+# episodes without their own name are titled "<series> S1,E2" by the server already
+EPISODE_IN_TITLE = re.compile(r'S\d+,\s*E\d+')
+
+# poster size for the library
+POSTER_WIDTH = 240
+POSTER_HEIGHT = 360
+
+# names of the library genres - the server sends only label keys (sg.ui.genre.<key>)
+GENRE_LABELS = {
+	'all': 'All',
+	'Kids': 'Kids',
+	'Children': 'Kids',
+	'Cookery': 'Cooking',
+	'people': 'People',
+	'travelliving': 'Travel and lifestyle',
+	'Westerns': 'Western',
+	'Humor': 'Humour',
+	'morelike': 'Similar titles',
+}
 
 # translation of genre groups from the API to readable names
 GENRE_NAMES = {
@@ -381,6 +402,310 @@ class SkylinkModuleArchive(CPModuleArchive):
 
 # ##################################################################################################################
 
+class SkylinkModuleLibrary(CPModuleTemplate):
+	"""On demand library (films, series, provider catalogues), browsed the same way as on the web."""
+
+	# pages of the web menu that lead to the library, with our names for them
+	PAGE_NAMES = {
+		'home': 'Home',
+		'channelsvod': 'Video library',
+	}
+
+	# tiles of the web that have only a logo and no text - named by the page they open
+	TILE_NAMES = {
+		'Canalplus_home': 'CANAL+',
+		'Apple': 'Apple TV',
+		'VOD Owners page': 'Other providers',
+	}
+
+	# rows that list broadcast, not library titles - live TV and archive have their own sections
+	TV_QUERIES = ('epg', 'progselection', 'channels', 'replay', 'reminders', 'recordings')
+
+	def __init__(self, content_provider):
+		CPModuleTemplate.__init__(self, content_provider, content_provider._("Library"),
+		                          content_provider._("Films, series and documentaries on demand"))
+		self.offers = None
+		self.offers_valid_until = 0
+
+	def _call(self, fn, *args, **kwargs):
+		# server call with common error handling - returns None on failure
+		try:
+			return fn(*args, **kwargs)
+		except SkylinkSessionError:
+			self.cp.session_expired()
+		except Exception as e:
+			self.cp.log_exception()
+			self.cp.show_error(self._("Failed to load the library: %s") % error_text(e))
+		return None
+
+	def entitled_offers(self):
+		# packages of the account - to mark titles outside the subscription
+		if self.offers_valid_until < time():
+			try:
+				self.offers = self.cp.api.get_entitled_offers()
+			except SkylinkSessionError:
+				raise
+			except Exception:
+				self.offers = None
+			self.offers_valid_until = time() + CHANNELS_CACHE_SECONDS
+		return self.offers
+
+	def is_locked(self, asset):
+		offers = self.entitled_offers()
+		asset_offers = self.cp.api.asset_offers(asset)
+		return bool(offers and asset_offers and not (offers & asset_offers))
+
+	@classmethod
+	def is_tv_query(cls, query):
+		return (query or '').split(',')[0].startswith(cls.TV_QUERIES)
+
+	def label_text(self, label, title=None):
+		# server labels like sg.ui.genre.Action - the last part is the English name
+		if title:
+			return title
+		name = (label or '').split('.')[-1]
+		return self._(GENRE_LABELS.get(name, name)) if name else ''
+
+	# ##############################################################################################################
+
+	def root(self):
+		nav = self._call(self.cp.api.get_navigation)
+		if nav is None:
+			return
+
+		self.cp.add_search_dir(search_id='library')
+		for item in nav:
+			name = (item.get('params') or {}).get('name')
+			if item.get('component') != 'discovery' or not name:
+				continue
+			title = self.PAGE_NAMES.get(item.get('id'))
+			self.cp.add_dir(self._(title) if title else (item.get('title') or name), cmd=self.list_page, name=name)
+
+	def search(self, keyword):
+		groups = self._call(self.cp.api.search, keyword)
+		if groups is None:
+			return
+
+		assets = []
+		for group in groups:
+			assets.extend(a for a in (group.get('assets') or []) if isinstance(a, dict))
+
+		if not self.add_assets(assets):
+			self.cp.show_info(self._("Nothing here."), noexit=True)
+
+	def list_page(self, name):
+		rows = self._call(self.cp.api.get_discovery, name)
+		if rows is None:
+			return
+
+		count = 0
+		for row in rows:
+			query = row.get('query')
+			row_type = row.get('type')
+			if not query or row_type in ('EPG', 'Channel') or self.is_tv_query(query):
+				continue
+
+			if 'replay' in ('%s %s' % (query, row.get('internalId') or '')).lower():
+				# tiles of TV archive channels and their collections
+				continue
+
+			if row.get('hideTitle'):
+				if row_type == 'Nav' and not row.get('renderType'):
+					# a row of tiles without a heading (genres, providers) - the tiles go directly to the page
+					ret = self._call(self.cp.api.get_asset_page, query)
+					if ret is None:
+						return
+					count += self.add_assets(ret[0], titled_only=True)
+				# the rest are advertising banners
+				continue
+
+			if row_type == 'Nav':
+				# a row of tiles - shown only when some of its tiles lead to the library (not to the TV archive)
+				ret = self._call(self.cp.api.get_asset_page, query)
+				if ret is None:
+					return
+				if not any(self.tile_target(a, a.get('params') or {}) for a in ret[0] if a.get('type') == 'Nav'):
+					continue
+
+			self.cp.add_dir(row.get('title') or query, cmd=self.list_assets, query=query)
+			count += 1
+
+		if not count:
+			self.cp.show_info(self._("Nothing here."), noexit=True)
+
+	def list_collection(self, name, group=None, sort=None):
+		items = self._call(self.cp.api.get_collection, name, group, sort)
+		if items is None:
+			return
+
+		count = 0
+		for item in items:
+			if not item.get('query'):
+				continue
+			self.cp.add_dir(self.label_text(item.get('label'), item.get('title')), cmd=self.list_assets,
+			                query=item['query'], sort=(item.get('params') or {}).get('sort'))
+			count += 1
+
+		if not count:
+			self.cp.show_info(self._("Nothing here."), noexit=True)
+
+	def list_assets(self, query, sort=None, start=None):
+		ret = self._call(self.cp.api.get_asset_page, query, sort, start)
+		if ret is None:
+			return
+		assets, next_start = ret
+
+		count = self.add_assets(assets)
+		if next_start and assets:
+			self.cp.add_next(cmd=self.list_assets, query=query, sort=sort, start=next_start)
+		elif not count and not start:
+			self.cp.show_info(self._("Nothing here."), noexit=True)
+
+	def list_series(self, series_id, series_title=''):
+		seasons = self._call(self.cp.api.get_collection, 'episodes', asset=series_id)
+		if seasons is None:
+			return
+
+		seasons = [s for s in seasons if s.get('query')]
+		if len(seasons) == 1:
+			return self.list_assets(seasons[0]['query'], (seasons[0].get('params') or {}).get('sort'))
+
+		for season in seasons:
+			self.cp.add_dir(self._("Season %s") % season.get('title', ''), cmd=self.list_assets,
+			                query=season['query'], sort=(season.get('params') or {}).get('sort'))
+
+		if not seasons:
+			self.cp.show_info(self._("Nothing here."), noexit=True)
+
+	def open_asset(self, asset_id):
+		# tile pointing to one title - only its detail tells whether it is a film or a series
+		asset = self._call(self.cp.api._api, '/v1/assets/%s' % asset_id)
+		if asset is None:
+			return
+
+		if asset.get('type') == 'VODSeries':
+			return self.list_series(asset_id, asset.get('title') or '')
+
+		if not self.add_assets([asset]):
+			self.cp.show_info(self._("Nothing here."), noexit=True)
+
+	# ##############################################################################################################
+
+	def add_assets(self, assets, titled_only=False):
+		"""Adds the items to the screen. Returns the number of added ones.
+		titled_only skips tiles that have only a picture (advertising banners)."""
+		try:
+			return self._add_assets(assets, titled_only)
+		except SkylinkSessionError:
+			self.cp.session_expired()
+			return 0
+
+	def _add_assets(self, assets, titled_only):
+		enable_adult = self.cp.get_setting('enable_adult')
+		count = 0
+
+		# lists come without descriptions - they are loaded the same way as for the archive
+		descriptions = {}
+		if self.cp.get_setting('load_descriptions'):
+			wanted = [a.get('id') for a in assets if a.get('type') in ('VOD', 'VODSeries') and a.get('id') and not a.get('desc')]
+			if wanted:
+				try:
+					descriptions = self.cp.api.get_descriptions(wanted[:DESCRIPTION_LIMIT])
+				except SkylinkSessionError:
+					raise
+				except Exception as e:
+					self.cp.log_error('Failed to load descriptions: %s' % error_text(e))
+
+		for asset in assets:
+			asset_type = asset.get('type')
+			params = asset.get('params') or {}
+
+			if asset_type == 'Nav':
+				if not titled_only or asset.get('title') or params.get('title'):
+					count += self.add_tile(asset, params, enable_adult)
+				continue
+
+			if asset_type not in ('VOD', 'VODSeries'):
+				# broadcast and archive items - they are in the Live and Archive sections
+				continue
+
+			try:
+				age = int(params.get('age') or 0)
+			except Exception:
+				age = 0
+			adult = bool(params.get('adult') or params.get('pinProtected') or age >= 18)
+			if adult and not enable_adult:
+				continue
+
+			name = asset.get('title') or ''
+			title = name
+			season, episode = params.get('seriesSeason'), params.get('seriesEpisode')
+			if asset_type == 'VOD' and episode and not EPISODE_IN_TITLE.search(name):
+				title = '%s%s - %s' % ('S%s ' % season if season else '', 'E%s' % episode, name)
+
+			info_labels = {'title': name, 'plot': asset.get('desc') or descriptions.get(asset.get('id')) or event_description(asset), 'adult': adult}
+			if params.get('duration'):
+				info_labels['duration'] = params['duration']
+			if params.get('year'):
+				info_labels['year'] = params['year']
+			if age:
+				info_labels['age'] = age
+
+			img = asset_image(asset, 'po', POSTER_WIDTH, POSTER_HEIGHT)
+			locked = self.is_locked(asset)
+			if locked:
+				title = _C('grey', title) + _I(' *')
+
+			if asset_type == 'VODSeries':
+				self.cp.add_dir(title, img, info_labels, cmd=self.list_series, series_id=asset.get('id'), series_title=name)
+			else:
+				self.cp.add_video(title, img, info_labels, cmd=self.cp.play_library_item,
+				                  asset_id=asset.get('id'), stream_title=name, locked=locked)
+			count += 1
+
+		return count
+
+	def tile_target(self, asset, params):
+		"""Where a tile of the web leads - another page, a catalogue, a list or one title.
+		Returns (title, command, arguments) or None for tiles the library has no use for."""
+		target = params.get('params') or {}
+		component = params.get('component')
+		title = asset.get('title') or params.get('title') or asset.get('altText') or ''
+
+		if component == 'discovery' and target.get('name'):
+			name = target['name']
+			if not title:
+				title = self._(self.TILE_NAMES[name]) if name in self.TILE_NAMES else name.replace('_', ' ')
+			return title, self.list_page, {'name': name}
+
+		if component == 'collections' and target.get('name') and not self.is_tv_query(target['name']):
+			return (title or self._("By genre")), self.list_collection, {
+				'name': target['name'], 'group': target.get('group'), 'sort': target.get('sort')}
+
+		if component == 'assets' and target.get('query') and title and not self.is_tv_query(target['query']):
+			return title, self.list_assets, {'query': target['query']}
+
+		if component == 'details' and target.get('id') and title:
+			return title, self.open_asset, {'asset_id': target['id']}
+
+		return None
+
+	def add_tile(self, asset, params, enable_adult):
+		adult = bool(params.get('pinProtected'))
+		if adult and not enable_adult:
+			return 0
+
+		target = self.tile_target(asset, params)
+		if not target:
+			return 0
+
+		title, cmd, kwargs = target
+		self.cp.add_dir(title, asset_image(asset, 'la', PREVIEW_WIDTH, PREVIEW_HEIGHT), {'adult': adult}, cmd=cmd, **kwargs)
+		return 1
+
+
+# ##################################################################################################################
+
 class SkylinkModuleExtra(CPModuleTemplate):
 
 	def __init__(self, content_provider):
@@ -516,10 +841,12 @@ class SkylinkContentProvider(ModuleContentProvider):
 		self.bxeg = SkylinkBouquetXmlEpgGenerator(self)
 
 		self.archive_module = SkylinkModuleArchive(self)
+		self.library_module = SkylinkModuleLibrary(self)
 
 		self.modules = [
 			SkylinkModuleLiveTV(self),
 			self.archive_module,
+			self.library_module,
 			SkylinkModuleExtra(self),
 		]
 
@@ -931,7 +1258,14 @@ class SkylinkContentProvider(ModuleContentProvider):
 	def get_live_stream(self, channel_key, channel_name=''):
 		return self.play_asset(channel_key, channel_name, live=True)
 
-	def play_asset(self, asset_id, stream_title='', live=False):
+	def search(self, keyword, search_id=''):
+		self.library_module.search(keyword)
+
+	def play_library_item(self, asset_id, stream_title='', locked=False):
+		"""Film or episode from the on demand library."""
+		return self.play_asset(asset_id, stream_title, live=False, library=True)
+
+	def play_asset(self, asset_id, stream_title='', live=False, library=False):
 		if not asset_id:
 			self.show_error(self._("Missing item identifier."))
 			return
@@ -945,14 +1279,20 @@ class SkylinkContentProvider(ModuleContentProvider):
 			self.session_expired()
 			return
 		except SkylinkNoStreamError:
-			self.show_error(self._("Skylink does not provide an internet stream for this channel."))
+			if library:
+				self.show_error(self._("This title is not available right now."))
+			else:
+				self.show_error(self._("Skylink does not provide an internet stream for this channel."))
 			return
 		except Exception as e:
 			msg = error_text(e)
 			self.log_error('Skylink stream error: %s' % msg)
 			low = msg.lower()
 			if 'entitle' in low or 'subscri' in low or 'not_allowed' in low or 'noaccess' in low:
-				self.show_error(self._("This channel is not part of your subscription."))
+				if library:
+					self.show_error(self._("This title is not part of your subscription."))
+				else:
+					self.show_error(self._("This channel is not part of your subscription."))
 			elif 'geo' in low:
 				self.show_error(self._("The broadcast is not available from this network (geoblocking)."))
 			else:
