@@ -26,12 +26,13 @@ from time import time, strftime, strptime, gmtime
 from tools_archivczsk.contentprovider.exception import AddonErrorException
 
 from .solocoo_api import SolocooEpg, SolocooAuthError
+from .canalplus_vod import CanalplusVod
 
 LTV_BASE = 'https://ltv.services.canalplustech.pro/api/V4'
 SPYRO_BASE = 'https://spyro.prod.catalog.canal.canalplustech.pro/spyro/metadata'
 WEB_HOST = 'https://www.canalplus.com'
 
-ADDON_BUILD = 28
+ADDON_BUILD = 39
 
 USER_AGENT = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
               '(KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36')
@@ -163,6 +164,9 @@ class CanalplusApi(object):
 		self.solocoo = SolocooEpg(self)
 		self._solocoo_fetch_time = 0
 
+		# on demand library (catalogue + its own playback API)
+		self.vod = CanalplusVod(self)
+
 	# ##############################################################################################################
 
 	def _brand(self):
@@ -181,6 +185,7 @@ class CanalplusApi(object):
 		self.rmu_token = None
 		self.channels_raw = []
 		self.init_time = 0
+		self.vod.reset()
 		with self._epg_lock:
 			self._epg_cache = {}
 

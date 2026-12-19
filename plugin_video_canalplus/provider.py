@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 #
-# Canal+ (SK/CZ) - live channels, archive (catch-up), userbouquet and XML EPG.
+# Canal+ (SK/CZ) - live channels, archive (catch-up), on demand library, userbouquet and XML EPG.
 # Sign-in by code via connect.canalplus.com (see canalplus_api.py).
 
 import base64
@@ -15,6 +15,7 @@ from tools_archivczsk.generator.lamedb import channel_name_normalise
 
 from .canalplus_api import (CanalplusApi, CanalplusSessionError, USER_AGENT, error_text,
                             event_details, new_user_key_id, ADDON_BUILD)
+from .canalplus_vod import CanalplusVodError
 from .bouquet import CanalplusBouquetXmlEpgGenerator
 
 # the channel list is fetched at most once per this interval
@@ -278,6 +279,85 @@ class CanalplusModuleArchive(CPModuleArchive):
 
 # ##################################################################################################################
 
+class CanalplusModuleLibrary(CPModuleTemplate):
+	"""On demand library - films, series and provider catalogues, browsed the same way as on the web."""
+
+	def __init__(self, content_provider):
+		CPModuleTemplate.__init__(self, content_provider, content_provider._("Library"),
+		                          content_provider._("Films, series and documentaries on demand"))
+
+	def _call(self, fn, *args, **kwargs):
+		# catalogue call with common error handling - returns None on failure
+		try:
+			return fn(*args, **kwargs)
+		except CanalplusSessionError:
+			self.cp.session_expired()
+		except Exception as e:
+			self.cp.log_exception()
+			self.cp.show_error(self._("Failed to load the library: %s") % error_text(e))
+		return None
+
+	def root(self):
+		menu = self._call(self.cp.api.vod.get_menu)
+		if menu is None:
+			return
+
+		self.cp.add_search_dir(search_id='library')
+		for item in menu:
+			self.cp.add_dir(item['title'], cmd=self.list_page, url=item['url'])
+
+	def search(self, keyword):
+		url = self._call(self.cp.api.vod.search_address, keyword)
+		if url:
+			self.list_page(url, flat=True)
+
+	def list_page(self, url, section=None, flat=False):
+		ret = self._call(self.cp.api.vod.list_page, url, section)
+		if ret is None:
+			return
+		items, next_url = ret
+
+		if flat:
+			# search: results of the first tab (best matches) directly, without the tab list
+			sections = [it for it in items if it['kind'] == 'section']
+			if sections:
+				return self.list_page(url, sections[0]['section'])
+
+		enable_adult = self.cp.get_setting('enable_adult')
+		count = 0
+		for it in items:
+			if it.get('adult') and not enable_adult:
+				continue
+			count += 1
+
+			if it['kind'] == 'section':
+				self.cp.add_dir(it['title'], info_labels={'adult': it.get('adult', False)}, cmd=self.list_page, url=url, section=it['section'])
+				continue
+
+			title = it['title']
+			if it.get('locked'):
+				title = _C('grey', title) + _I(' *')
+
+			plot = it.get('plot') or ''
+			extra = ' | '.join(x for x in (it.get('subtitle'), it.get('provider')) if x)
+			if extra:
+				plot = (extra + '\n\n' + plot) if plot else extra
+			info_labels = {'title': it['title'], 'plot': plot, 'adult': it.get('adult', False)}
+
+			if it['kind'] == 'dir':
+				self.cp.add_dir(title, it.get('img'), info_labels, cmd=self.list_page, url=it['url'])
+			else:
+				self.cp.add_video(title, it.get('img'), info_labels, cmd=self.cp.play_library_item,
+				                  content_id=it['content_id'], stream_title=it['title'], locked=it.get('locked', False))
+
+		if next_url:
+			self.cp.add_next(cmd=self.list_page, url=next_url)
+		elif not count:
+			self.cp.show_info(self._("Nothing here."), noexit=True)
+
+
+# ##################################################################################################################
+
 class CanalplusModuleExtra(CPModuleTemplate):
 
 	def __init__(self, content_provider):
@@ -368,9 +448,12 @@ class CanalplusContentProvider(ModuleContentProvider):
 
 		self.archive_module = CanalplusModuleArchive(self)
 
+		self.library_module = CanalplusModuleLibrary(self)
+
 		self.modules = [
 			CanalplusModuleLiveTV(self),
 			self.archive_module,
+			self.library_module,
 			CanalplusModuleExtra(self),
 		]
 
@@ -750,6 +833,44 @@ class CanalplusContentProvider(ModuleContentProvider):
 			return
 
 		if not self.resolve_dash_streams(stream, stream_title or stream.get('title') or '', live):
+			self.show_error(self._("Failed to load the DASH stream."))
+
+	def search(self, keyword, search_id=''):
+		self.library_module.search(keyword)
+
+	def play_library_item(self, content_id, stream_title='', locked=False):
+		"""Film or episode from the on demand library."""
+		try:
+			stream = self.api.vod.get_stream(content_id)
+		except CanalplusSessionError:
+			self.session_expired()
+			return
+		except CanalplusVodError as e:
+			self.log_error('Library item %s refused: %s (%s)' % (content_id, e.reason, error_text(e)))
+			if e.reason == 'offer':
+				self.show_error(self._("This title is not part of your subscription."))
+			elif e.reason == 'geo':
+				self.show_error(self._("The broadcast is not available from this network (geoblocking)."))
+			elif e.reason == 'drm':
+				self.show_error(self._("This title is not offered in a format the receiver can play."))
+			else:
+				self.show_error(self._("This title is not available right now."))
+			return
+		except Exception as e:
+			self.log_exception()
+			self.show_error(self._("Playback failed: %s") % error_text(e))
+			return
+
+		# the same CDN session handling as for live and archive - stats() keeps it alive and closes it
+		self.play_session = {
+			'keepalive': stream.get('keepalive'),
+			'teardown': stream.get('teardown'),
+		}
+
+		mpd_url = stream.get('url') or ''
+		self.log_info('Library stream from: %s' % (mpd_url.split('/')[2] if mpd_url.count('/') >= 2 else '?'))
+
+		if not self.resolve_dash_streams(stream, stream_title, False):
 			self.show_error(self._("Failed to load the DASH stream."))
 
 	def limit_streams(self, streams):

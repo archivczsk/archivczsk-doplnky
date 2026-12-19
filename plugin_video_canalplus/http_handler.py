@@ -38,6 +38,9 @@ class CanalplusHTTPRequestHandler(DashHTTPRequestHandler, PlayliveTVHTTPRequestH
 			return super(CanalplusHTTPRequestHandler, self).get_drm_license(drm_info, lic_request)
 
 		try:
+			if ctx.get('hapi'):
+				# on demand library has its own license service
+				return self.cp.api.vod.get_license(ctx, lic_request)
 			return self.cp.api.get_license(ctx, lic_request)
 		except Exception:
 			self.cp.log_exception()
@@ -126,12 +129,15 @@ class CanalplusHTTPRequestHandler(DashHTTPRequestHandler, PlayliveTVHTTPRequestH
 
 	@classmethod
 	def remove_stpp_subtitles(cls, root):
-		"""Removes STPP TTML subtitles (text AdaptationSets packed in mp4)."""
+		"""Removes STPP TTML subtitles (text AdaptationSets packed in mp4) and preview image tracks."""
 		ns = cls._ns(root)
 
 		for e_period in root.findall('%sPeriod' % ns):
 			for e_set in e_period.findall('%sAdaptationSet' % ns):
 				if e_set.get('contentType', '') == 'text' and e_set.get('mimeType', '') == 'application/mp4':
+					e_period.remove(e_set)
+				elif e_set.get('contentType', '') == 'image' or e_set.get('mimeType', '').startswith('image/'):
+					# seek preview tiles of on demand titles - not a playable track
 					e_period.remove(e_set)
 
 	# #################################################################################################

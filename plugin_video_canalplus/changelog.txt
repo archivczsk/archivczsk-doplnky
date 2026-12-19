@@ -1,3 +1,8 @@
+1.7 - 19.12.2026
+- nová sekcia Knižnica: filmy, seriály a dokumenty na požiadanie v rovnakom členení ako na webe, vrátane katalógov
+  jednotlivých poskytovateľov a vyhľadávania
+- prehrávanie titulov z knižnice (PlayReady), výber kvality ako pri živom vysielaní
+
 1.6 - 30.11.2026
 - nový spôsob voľby použitého prehrávača
 
