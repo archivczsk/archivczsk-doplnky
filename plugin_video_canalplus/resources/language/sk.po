@@ -182,3 +182,24 @@ msgstr "Povoliť kanály pre dospelých"
 
 msgid "Load programme descriptions in the channel list (slower)"
 msgstr "Načítať popisy relácií v zozname kanálov (pomalšie)"
+
+msgid "Library"
+msgstr "Knižnica"
+
+msgid "Films, series and documentaries on demand"
+msgstr "Filmy, seriály a dokumenty na požiadanie"
+
+msgid "Failed to load the library: %s"
+msgstr "Knižnicu sa nepodarilo načítať: %s"
+
+msgid "Nothing here."
+msgstr "Nič tu nie je."
+
+msgid "This title is not part of your subscription."
+msgstr "Tento titul nie je súčasťou vášho predplatného."
+
+msgid "This title is not offered in a format the receiver can play."
+msgstr "Tento titul nie je ponúkaný vo formáte, ktorý prijímač vie prehrať."
+
+msgid "This title is not available right now."
+msgstr "Tento titul nie je momentálne dostupný."
