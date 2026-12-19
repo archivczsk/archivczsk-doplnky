@@ -197,6 +197,9 @@ msgstr "Nic tu není."
 msgid "This title is not part of your subscription."
 msgstr "Tento titul není součástí vašeho předplatného."
 
+msgid "This title is played only in the application of the partner service. Canal+ does not provide its stream."
+msgstr "Tento titul se přehrává jen v aplikaci partnerské služby. Canal+ k němu stream neposkytuje."
+
 msgid "This title is not offered in a format the receiver can play."
 msgstr "Tento titul není nabízen ve formátu, který přijímač umí přehrát."
 

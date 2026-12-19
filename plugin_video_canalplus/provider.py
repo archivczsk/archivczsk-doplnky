@@ -859,6 +859,8 @@ class CanalplusContentProvider(ModuleContentProvider):
 				self.show_error(self._("This title is not part of your subscription."))
 			elif e.reason == 'geo':
 				self.show_error(self._("The broadcast is not available from this network (geoblocking)."))
+			elif e.reason == 'deeplink':
+				self.show_error(self._("This title is played only in the application of the partner service. Canal+ does not provide its stream."))
 			elif e.reason == 'drm':
 				self.show_error(self._("This title is not offered in a format the receiver can play."))
 			else:
