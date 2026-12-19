@@ -593,7 +593,7 @@ class SkylinkModuleLibrary(CPModuleTemplate):
 
 	def add_assets(self, assets, titled_only=False):
 		"""Adds the items to the screen. Returns the number of added ones.
-		titled_only skips tiles that have only a picture (advertising banners)."""
+		titled_only skips the advertising banners (picture only tiles that open one title)."""
 		try:
 			return self._add_assets(assets, titled_only)
 		except SkylinkSessionError:
@@ -621,7 +621,9 @@ class SkylinkModuleLibrary(CPModuleTemplate):
 			params = asset.get('params') or {}
 
 			if asset_type == 'Nav':
-				if not titled_only or asset.get('title') or params.get('title'):
+				# an untitled tile to one title is an advertising banner; tiles to pages and catalogues
+				# (provider logos) are kept and named by their target
+				if not titled_only or asset.get('title') or params.get('title') or params.get('component') != 'details':
 					count += self.add_tile(asset, params, enable_adult)
 				continue
 
@@ -646,8 +648,9 @@ class SkylinkModuleLibrary(CPModuleTemplate):
 			info_labels = {'title': name, 'plot': asset.get('desc') or descriptions.get(asset.get('id')) or event_description(asset), 'adult': adult}
 			if params.get('duration'):
 				info_labels['duration'] = params['duration']
-			if params.get('year'):
-				info_labels['year'] = params['year']
+			year = params.get('year') or self.cp.api.get_year(asset.get('id'))
+			if year:
+				info_labels['year'] = year
 			if age:
 				info_labels['age'] = age
 
@@ -1108,7 +1111,14 @@ class SkylinkContentProvider(ModuleContentProvider):
 				break
 
 			for asset in assets:
-				key = asset_channel_id(unwrap_asset(asset))
+				asset = unwrap_asset(asset)
+				params = asset.get('params') if isinstance(asset, dict) else None
+				if isinstance(params, dict) and asset.get('type') == 'EPG' and params.get('channelId'):
+					# genre lists return the programmes running now - their id is the programme,
+					# the channel is in the parameters
+					key = '%s' % (params['channelId'],)
+				else:
+					key = asset_channel_id(asset)
 				if key:
 					keys.add(key)
 

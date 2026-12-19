@@ -1,3 +1,8 @@
+1.10: 19.12.2026
+- živé vysielanie: opravené prázdne kategórie podľa žánru
+- knižnica: opravené chýbajúce dlaždice poskytovateľov, ktoré majú len logo
+- knižnica: pri tituloch sa zobrazuje rok
+
 1.9: 19.12.2026
 - nová sekcia Knižnica: filmy, seriály a dokumenty na požiadanie v rovnakom členení ako na webe, vrátane katalógov
   jednotlivých poskytovateľov, žánrov a vyhľadávania
