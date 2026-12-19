@@ -48,10 +48,12 @@ DETAIL_TIME_LIMIT = 12
 DETAIL_CACHE_SIZE = 800
 
 DRM_PLAYREADY = 'DRM_MKPC_PLAYREADY_DASH'
+# title of a partner service - the server returns only a link to the partner application, no stream
+DRM_DEEPLINK = 'DEEPLINK'
 
 
 class CanalplusVodError(Exception):
-	"""Playback refused for a known reason - .reason is one of: offer, geo, drm, unavailable"""
+	"""Playback refused for a known reason - .reason is one of: offer, geo, drm, deeplink, unavailable"""
 	def __init__(self, reason, message=''):
 		Exception.__init__(self, message or reason)
 		self.reason = reason
@@ -585,6 +587,8 @@ class CanalplusVod(object):
 				raise CanalplusVodError('geo')
 			if playset.get('purchasable') or playset.get('unpurchasable'):
 				raise CanalplusVodError('offer')
+			if any(a.get('drmType') == DRM_DEEPLINK for a in available):
+				raise CanalplusVodError('deeplink')
 			if available:
 				raise CanalplusVodError('drm')
 			raise CanalplusVodError('unavailable', 'HTTP %d' % response.status_code)

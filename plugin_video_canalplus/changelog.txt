@@ -1,3 +1,6 @@
+1.9 - 19.12.2026
+- knižnica: zrozumiteľná správa pri tituloch partnerských služieb, ktoré sa prehrávajú len v ich vlastnej aplikácii
+
 1.8 - 19.12.2026
 - úprava po zmenách v závislostiach doplnku
 
