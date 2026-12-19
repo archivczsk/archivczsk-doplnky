@@ -2,6 +2,7 @@
 - nová sekcia Knižnica: filmy, seriály a dokumenty na požiadanie v rovnakom členení ako na webe, vrátane katalógov
   jednotlivých poskytovateľov a vyhľadávania
 - prehrávanie titulov z knižnice (PlayReady), výber kvality ako pri živom vysielaní
+- popisy filmov a seriálov v zoznamoch knižnice (riadi sa nastavením načítavania popisov)
 
 1.6 - 30.11.2026
 - nový spôsob voľby použitého prehrávača

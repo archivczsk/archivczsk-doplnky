@@ -42,6 +42,11 @@ TEMPLATES_PAGE = ('landing', 'gabaritList', 'contentGrid', 'showcase', 'mosaic',
 TEMPLATES_SHOW = ('detailShow', 'detailSeason')
 TEMPLATES_UNIT = ('detailPage',)
 
+# descriptions of the listed titles: parallel requests, time limit for one list, cache size
+DETAIL_WORKERS = 6
+DETAIL_TIME_LIMIT = 12
+DETAIL_CACHE_SIZE = 800
+
 DRM_PLAYREADY = 'DRM_MKPC_PLAYREADY_DASH'
 
 
@@ -69,6 +74,7 @@ class CanalplusVod(object):
 		self.search_page_url = None
 		self.search_url = None
 		self._pages = {}
+		self._details = {}
 		self._lock = threading.RLock()
 
 	# ##############################################################################################################
@@ -82,6 +88,7 @@ class CanalplusVod(object):
 			self.search_page_url = None
 			self.search_url = None
 			self._pages = {}
+			self._details = {}
 
 	def _lang(self):
 		loc = self.api._brand()['loc']
@@ -326,9 +333,9 @@ class CanalplusVod(object):
 			# an episode in a row has the series as its title and the episode in the subtitle
 			if item['subtitle'][:4].lower() == 'epiz':
 				item['title'] = '%s - %s' % (title, item['subtitle'])
-			item.update({'kind': 'video', 'content_id': x['contentID'], 'url': url})
+			item.update({'kind': 'video', 'content_id': x['contentID'], 'url': url, 'detail': bool(url)})
 		elif tmpl in TEMPLATES_SHOW and url:
-			item.update({'kind': 'dir', 'url': url})
+			item.update({'kind': 'dir', 'url': url, 'detail': True})
 		elif tmpl in TEMPLATES_PAGE and url:
 			item.update({'kind': 'dir', 'url': url})
 		else:
@@ -442,12 +449,63 @@ class CanalplusVod(object):
 		return items, next_url
 
 	def get_detail(self, url):
-		"""Description of a film for the info panel - {'plot', 'year', 'duration'}; never raises."""
+		"""Description of a film or series for the info panel - {'plot', 'year'}; never raises."""
 		try:
-			info = (self.get_json(url).get('detail') or {}).get('informations') or {}
-			return {'plot': info.get('summary') or '', 'year': info.get('productionYear'), 'duration': info.get('duration')}
+			info = (self.get_json(url, cache=False).get('detail') or {}).get('informations') or {}
+			return {'plot': info.get('summary') or '', 'year': info.get('productionYear')}
 		except Exception:
-			return {}
+			return None
+
+	def load_details(self, items):
+		"""Adds descriptions to the films and series of a list. The lists come without them, they are only
+		in the title detail, so they are fetched in parallel and cached (a description doesn't change).
+		Never raises - what doesn't arrive in time stays without a description and is retried next time."""
+		def key_of(it):
+			return it['url'].split('?')[0].rsplit('/', 1)[-1]
+
+		todo = [it for it in items if it.get('detail') and not it.get('plot') and key_of(it) not in self._details]
+		if todo:
+			try:
+				# refresh the catalogue sign-in before starting the threads
+				self.ensure_cms()
+			except Exception:
+				return
+
+			lock = threading.Lock()
+			queue = list(todo)
+
+			def worker():
+				while True:
+					with lock:
+						if not queue:
+							return
+						it = queue.pop()
+					detail = self.get_detail(it['url'])
+					if detail is not None:
+						with lock:
+							self._details[key_of(it)] = detail
+
+			threads = [threading.Thread(target=worker) for _ in range(min(DETAIL_WORKERS, len(todo)))]
+			for t in threads:
+				t.daemon = True
+				t.start()
+
+			deadline = time() + DETAIL_TIME_LIMIT
+			for t in threads:
+				t.join(max(0.1, deadline - time()))
+
+			with lock:
+				# stop the workers that are still waiting for a turn
+				del queue[:]
+				if len(self._details) > DETAIL_CACHE_SIZE:
+					self._details.clear()
+
+		for it in items:
+			if it.get('detail') and not it.get('plot'):
+				detail = self._details.get(key_of(it))
+				if detail:
+					it['plot'] = detail.get('plot') or ''
+					it['year'] = detail.get('year')
 
 	def search_address(self, keyword):
 		self.ensure_cms()

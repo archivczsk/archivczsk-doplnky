@@ -323,6 +323,9 @@ class CanalplusModuleLibrary(CPModuleTemplate):
 			if sections:
 				return self.list_page(url, sections[0]['section'])
 
+		if self.cp.get_setting('load_descriptions'):
+			self.cp.api.vod.load_details(items)
+
 		enable_adult = self.cp.get_setting('enable_adult')
 		count = 0
 		for it in items:
@@ -343,6 +346,11 @@ class CanalplusModuleLibrary(CPModuleTemplate):
 			if extra:
 				plot = (extra + '\n\n' + plot) if plot else extra
 			info_labels = {'title': it['title'], 'plot': plot, 'adult': it.get('adult', False)}
+			try:
+				if it.get('year'):
+					info_labels['year'] = int(it['year'])
+			except Exception:
+				pass
 
 			if it['kind'] == 'dir':
 				self.cp.add_dir(title, it.get('img'), info_labels, cmd=self.list_page, url=it['url'])
