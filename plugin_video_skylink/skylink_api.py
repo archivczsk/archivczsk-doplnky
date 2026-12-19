@@ -50,7 +50,7 @@ LOGIN_URL = 'https://m7.login.solocoo.tv/login'
 
 # Build number. It is written to the log and changes with every package, so the log shows
 # which build is running. A build change also forces one new schedule export.
-ADDON_BUILD = 15
+ADDON_BUILD = 16
 
 APP_VERSION = '13.3'
 FEATURE_LEVEL = 8
@@ -291,6 +291,7 @@ class SkylinkApi(object):
 		self.sso_token = None
 		self.user_info = {}
 		self._desc_cache = {}
+		self._year_cache = {}
 		self._token_lock = threading.RLock()
 		self._desc_lock = threading.Lock()
 
@@ -446,6 +447,7 @@ class SkylinkApi(object):
 		self.token_valid_until = 0
 		self.provision_data = None
 		self._desc_cache = {}
+		self._year_cache = {}
 
 	@staticmethod
 	def new_device_serial():
@@ -778,7 +780,8 @@ class SkylinkApi(object):
 				if value is not None:
 					request_params[key] = value
 		if next_asset:
-			request_params['nextAsset'] = next_asset
+			# the next page is requested with "from" - the server ignores other names and repeats the first page
+			request_params['from'] = next_asset
 
 		data = self._api('/v1/assets', params=request_params)
 		if not isinstance(data, dict):
@@ -854,6 +857,10 @@ class SkylinkApi(object):
 
 						with lock:
 							self._desc_cache[asset_id] = data.get('desc') or ''
+							# library titles: the year is only in the detail too
+							year = (data.get('params') or {}).get('year')
+							if year:
+								self._year_cache[asset_id] = year
 							state['loaded'] += 1
 				finally:
 					try:
@@ -863,6 +870,7 @@ class SkylinkApi(object):
 
 			if len(self._desc_cache) > 3000:
 				self._desc_cache.clear()
+				self._year_cache.clear()
 
 			workers = max(1, min(workers, len(wanted)))
 			threads = []
@@ -954,6 +962,10 @@ class SkylinkApi(object):
 		data = self._api('/v1/collections/' + quote_path(name, ','), params=params)
 		items = data.get('collection') if isinstance(data, dict) else None
 		return [c for c in (items or []) if isinstance(c, dict)]
+
+	def get_year(self, asset_id):
+		"""Year of a library title, known after its description was loaded."""
+		return self._year_cache.get(asset_id)
 
 	def get_asset_page(self, query, sort=None, start=None, limit=LIBRARY_PAGE):
 		"""One page of items for a query. Returns (items, start of the next page)."""
