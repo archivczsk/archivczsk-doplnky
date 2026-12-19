@@ -1,5 +1,6 @@
 3.35 - 19.12.2026
     - fixed logging from addons (log_debug, log_info, log_error and log_exception were silently dropped since 3.34)
+    - ConAAR: fixed crash when addon calls log_exception()
 
 3.34 - 15.12.2026
     - added support for ConAAR - console based ArchivCZSK emulator used to develop addons
