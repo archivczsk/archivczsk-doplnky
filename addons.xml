@@ -3,7 +3,7 @@
 <addon id="plugin.video.aktualne" name="Aktuálně (video)" version="1.8" hash="73a61f12609e704164f094bcabfaae03" rhash="73a61f12609e704164f094bcabfaae03" />
 <addon id="plugin.video.antiktv" name="Antik TV" version="2.40" hash="7d76514ab22e45723bcc23c0872d2dfc" rhash="136f5f0bcecd885a40f9a39fc603c13e" />
 <addon id="plugin.video.autosalontv" name="Autosalon" version="1.9" hash="e1836431641d28c728f02e2b0a0037e4" rhash="e1836431641d28c728f02e2b0a0037e4" />
-<addon id="plugin.video.canalplus" name="Canal+" version="1.6" hash="70a2e72d546c7378089ed7747599579e" rhash="c2ed1590bfa105c551bc983a876ed833" />
+<addon id="plugin.video.canalplus" name="Canal+" version="1.7" hash="e3387d95859cf4311e9103892237d976" rhash="98a2d34ad0b0a30cd504d37ad9d96bd3" />
 <addon id="plugin.video.disneyplus" name="Disney+" version="2.9" hash="7ce2b0cd0dcc5b32eb0be8116b6b9b33" rhash="54370601a377e2c7fcc59be2d18bb340" />
 <addon id="plugin.video.dupe" name="Dupe" version="1.9" hash="91c1a6424e4146bb98d07a6da84cc036" rhash="6fab901929cf26b7637c8368444a5adc" />
 <addon id="plugin.video.idnestv" name="iDNES.tv" version="1.8" hash="fc03240f747f08c9e8dbe5737e94002b" rhash="fc03240f747f08c9e8dbe5737e94002b" />
@@ -23,7 +23,7 @@
 <addon id="plugin.video.rebittv" name="Rebit.tv" version="1.18" hash="50cd3ba0c83afaaaa07157bc1eb18b53" rhash="bd6f415d934fbf3d3c75903f70590dcb" />
 <addon id="plugin.video.rtvs.sk" name="stvr.sk" version="1.18.1" hash="c49ee6c4f8267ca75852b1a3e3be3e0d" rhash="c49ee6c4f8267ca75852b1a3e3be3e0d" />
 <addon id="plugin.video.sktonline" name="SkTonline" version="2.10" hash="9ae36c20f7c1ecbd8656855437b2e155" rhash="f09e73dc6d9ff31c3aff8eb29b1be11c" />
-<addon id="plugin.video.skylink" name="Skylink Live TV" version="1.8" hash="16a0d2619e2763691f47dcd0ee336ef0" rhash="9898979341ca36b67e0edd8925cc9106" />
+<addon id="plugin.video.skylink" name="Skylink Live TV" version="1.9" hash="cd511cc429b64eca02000371bb1f0bff" rhash="63a4423ee2b01b334e69569872c0baa1" />
 <addon id="plugin.video.sledovanitv" name="Sledovani.tv" version="2.26" hash="987d044cc77cf287e9a656cec4c343c3" rhash="21b5976bab40268aac4f15f194ac79ce" />
 <addon id="plugin.video.sosac.ph" name="Sosáč" version="2.13" hash="dd9b819152273aa0f35580597db2900e" rhash="5ecc49ec38bcdb8cb9bf279fd3fec68f" />
 <addon id="plugin.video.stalker" name="Stalker" version="1.11" hash="20e2960703a2ebe5c4e2921d38ae9afa" rhash="20e2960703a2ebe5c4e2921d38ae9afa" />
