@@ -3,7 +3,7 @@
 <addon id="plugin.video.aktualne" name="Aktuálně (video)" version="1.9" hash="51901faaad9e22a58b27d85636277bd0" rhash="51901faaad9e22a58b27d85636277bd0" />
 <addon id="plugin.video.antiktv" name="Antik TV" version="2.41" hash="d0de4f5a884c103e65a50e661af38745" rhash="2121fa9b91e8c72a454f7778a0f5ea73" />
 <addon id="plugin.video.autosalontv" name="Autosalon" version="1.10" hash="3164a5a3d892c05e174420213b25f80e" rhash="3164a5a3d892c05e174420213b25f80e" />
-<addon id="plugin.video.canalplus" name="Canal+" version="1.8" hash="4c9334e8f31f33770486ce788a318af2" rhash="932818a492f187c7fe04b255a5f7f805" />
+<addon id="plugin.video.canalplus" name="Canal+" version="1.9" hash="e7fd2a28a9444306d1ca4e673655c213" rhash="dbf565452004bca4e8ef967a01bf5a7f" />
 <addon id="plugin.video.disneyplus" name="Disney+" version="2.10" hash="8c6ddc6625a646178656d74d5af22a2d" rhash="302538f492b908a309b044b14113925c" />
 <addon id="plugin.video.dupe" name="Dupe" version="1.10" hash="08925448ebd3fd6501c45ba4ee9422d9" rhash="286f5b2a82569e3b6c53ae1c92ff4b61" />
 <addon id="plugin.video.idnestv" name="iDNES.tv" version="1.9" hash="c439eabbea6370b2d511c8517d070c14" rhash="c439eabbea6370b2d511c8517d070c14" />
@@ -42,7 +42,7 @@
 <addon id="plugin.video.voyo" name="VOYO" version="1.15" hash="50d111b2833c78c259d6ef04a9a66747" rhash="a6e7d6656d032f64ad7c4f30a4eef408" />
 <addon id="plugin.video.webshare" name="Webshare.cz" version="2.1" hash="c37dff0da3bff880cf2a5bc4b0f0bc2f" rhash="df865ec823038b107309adbafb134e1b" />
 <addon id="plugin.video.yt" name="YouTube" version="3.7" hash="c9f037d21536841de3ae7937f4f5b687" rhash="800b9766d8f4ef77e3629bb8c951ced1" />
-<addon id="tools.archivczsk" name="Addons base" version="3.34" hash="e05819e9ddbf5cac4a2caf52af8a5d9a" rhash="834442ef064a3dc6d3b43fe2b693c96f" />
+<addon id="tools.archivczsk" name="Addons base" version="3.35" hash="d52ec419b069b8a86c9fa3c9434443b7" rhash="cb7a9dd260f119520fd30f15632c56a1" />
 <addon id="tools.cenc" name="Content encryption support" version="1.16" hash="d417f745558a6668da5b064aa2f7a424" rhash="d417f745558a6668da5b064aa2f7a424" />
 <addon id="tools.player.aarch64" name="Exteplayer3 and ffmpeg for AARCH64" version="1.10" arch="aarch64" hash="9cd3edb863e886d5dfd32320152c0f6f" rhash="9cd3edb863e886d5dfd32320152c0f6f" />
 <addon id="tools.player.armv7l" name="Exteplayer3 and ffmpeg for ARM" version="1.10" arch="armv7l" hash="5abcd3f524959fad35fc1fc8918efd48" rhash="5abcd3f524959fad35fc1fc8918efd48" />
