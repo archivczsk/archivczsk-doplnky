@@ -205,3 +205,18 @@ msgstr "Tento titul není nabízen ve formátu, který přijímač umí přehrá
 
 msgid "This title is not available right now."
 msgstr "Tento titul není momentálně dostupný."
+
+msgid "Subtitles in the library"
+msgstr "Titulky v knihovně"
+
+msgid "Automatically (Slovak or Czech)"
+msgstr "Automaticky (slovenské nebo české)"
+
+msgid "Ask before playback"
+msgstr "Zeptat se před přehráním"
+
+msgid "Disabled"
+msgstr "Vypnuto"
+
+msgid "Available subtitles"
+msgstr "Dostupné titulky"

@@ -51,6 +51,9 @@ DRM_PLAYREADY = 'DRM_MKPC_PLAYREADY_DASH'
 # title of a partner service - the server returns only a link to the partner application, no stream
 DRM_DEEPLINK = 'DEEPLINK'
 
+# three letter language codes used by some titles -> two letter ones
+SUBTITLE_LANGS = {'cze': 'cs', 'ces': 'cs', 'slo': 'sk', 'slk': 'sk', 'eng': 'en', 'pol': 'pl', 'hun': 'hu', 'ger': 'de', 'deu': 'de', 'fre': 'fr', 'fra': 'fr'}
+
 
 class CanalplusVodError(Exception):
 	"""Playback refused for a known reason - .reason is one of: offer, geo, drm, deeplink, unavailable"""
@@ -642,8 +645,13 @@ class CanalplusVod(object):
 		self.cp.log_info('Library stream: %s, quality %s, audio %s' % (
 			media.get('distPlatform'), variant.get('quality'), ','.join((media.get('languages') or {}).get('audio') or [])))
 
+		subtitles = self.media_subtitles(media)
+		if subtitles:
+			self.cp.log_info('Library subtitles: %s' % ','.join(s['lang'] for s in subtitles))
+
 		return {
 			'url': src,
+			'subtitles': subtitles,
 			'keepalive': (callbacks.get('keepalive') or {}).get('url'),
 			'teardown': (callbacks.get('teardown') or {}).get('url'),
 			'license': {
@@ -651,6 +659,27 @@ class CanalplusVod(object):
 				'hapi': licence,
 			},
 		}
+
+	@staticmethod
+	def media_subtitles(media):
+		"""Subtitle files offered next to the video - [{'lang': 'cs', 'url': ...}].
+		The manifest carries the same subtitles as TTML in mp4, which Enigma2 players can't show,
+		so the separate text files (SRT, sometimes WebVTT) are used instead - the player loads them itself."""
+		result = []
+		seen = set()
+		for f in (media or {}).get('files') or []:
+			if not isinstance(f, dict) or f.get('type') != 'subtitle':
+				continue
+			url = f.get('distribURL') or ''
+			kind = ((f.get('mimeType') or '') + ' ' + url.split('?')[0]).lower()
+			if not url.startswith('http') or not ('vtt' in kind or kind.endswith('.srt')):
+				continue
+			lang = SUBTITLE_LANGS.get((f.get('language') or '').lower().split('-')[0], (f.get('language') or '').lower().split('-')[0])
+			if not lang or lang in seen:
+				continue
+			seen.add(lang)
+			result.append({'lang': lang, 'url': url})
+		return result
 
 	def get_license(self, ctx, challenge):
 		"""Sends the PlayReady challenge to HAPI and returns the license (bytes)."""
