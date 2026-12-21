@@ -206,3 +206,18 @@ msgstr "Tento titul nie je ponúkaný vo formáte, ktorý prijímač vie prehra�
 
 msgid "This title is not available right now."
 msgstr "Tento titul nie je momentálne dostupný."
+
+msgid "Subtitles in the library"
+msgstr "Titulky v knižnici"
+
+msgid "Automatically (Slovak or Czech)"
+msgstr "Automaticky (slovenské alebo české)"
+
+msgid "Ask before playback"
+msgstr "Opýtať sa pred prehraním"
+
+msgid "Disabled"
+msgstr "Vypnuté"
+
+msgid "Available subtitles"
+msgstr "Dostupné titulky"

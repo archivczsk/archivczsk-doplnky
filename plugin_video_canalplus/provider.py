@@ -880,8 +880,26 @@ class CanalplusContentProvider(ModuleContentProvider):
 		mpd_url = stream.get('url') or ''
 		self.log_info('Library stream from: %s' % (mpd_url.split('/')[2] if mpd_url.count('/') >= 2 else '?'))
 
-		if not self.resolve_dash_streams(stream, stream_title, False):
+		if not self.resolve_dash_streams(stream, stream_title, False, subs=self.select_subtitles(stream.get('subtitles'))):
 			self.show_error(self._("Failed to load the DASH stream."))
+
+	def select_subtitles(self, subtitles):
+		"""Address of the subtitle file for the player or None. Follows the library_subtitles setting:
+		off, auto (language of the service, then the other one of Slovak/Czech), ask."""
+		mode = self.get_setting('library_subtitles')
+		if not subtitles or mode == 'off':
+			return None
+
+		if mode == 'ask':
+			idx = self.get_list_input([s['lang'].upper() for s in subtitles], self._("Available subtitles"))
+			return subtitles[idx]['url'] if idx is not None and 0 <= idx < len(subtitles) else None
+
+		preferred = ('sk', 'cs') if self.get_setting('brand') == 'cpsvk' else ('cs', 'sk')
+		for lang in preferred:
+			for s in subtitles:
+				if s['lang'] == lang:
+					return s['url']
+		return None
 
 	def limit_streams(self, streams):
 		try:
@@ -900,7 +918,7 @@ class CanalplusContentProvider(ModuleContentProvider):
 		                                max_bitrate=self.get_setting('max_bitrate'))
 		return self.limit_streams(streams)
 
-	def resolve_dash_streams(self, stream, title, live):
+	def resolve_dash_streams(self, stream, title, live, subs=None):
 		streams = self.resolve_streams_for_channel(stream['url'])
 		if not streams:
 			return False
@@ -919,6 +937,6 @@ class CanalplusContentProvider(ModuleContentProvider):
 				'bandwidth': int(s['bandwidth']),
 				'quality': s['height'] + 'p' if s.get('height') else 'max',
 			}
-			self.add_play(title, url, info_labels=info_labels, live=live)
+			self.add_play(title, url, info_labels=info_labels, live=live, subs=subs)
 
 		return True
