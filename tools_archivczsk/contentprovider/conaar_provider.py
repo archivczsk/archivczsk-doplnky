@@ -88,7 +88,6 @@ class ConaarContentProvider(object):
 		provider.get_lang_code = self.addon.get_lang_code
 		provider.get_addon_version = lambda: self.addon.version
 		provider.get_engine_version = lambda: 'conaar'
-		provider.get_parental_settings = self.unsupported
 		provider.settings = self.addon.settings
 		provider.data_dir = self.addon.get_info('data_path')
 		provider.bgservice = self.addon.bgservice

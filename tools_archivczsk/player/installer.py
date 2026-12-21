@@ -5,13 +5,7 @@ try:
 except:
 	config = None
 
-try:
-	from Plugins.Extensions.archivCZSK.engine.tools.stbinfo import stbinfo
-except:
-	class stbinfo:
-		hw_arch = None
-
-from .. import ArchivCZSK, client
+from .. import ArchivCZSK, client, stbinfo
 log = client.log
 
 import os, traceback

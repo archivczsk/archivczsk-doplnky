@@ -33,12 +33,14 @@ class SafeDict(object):
 
 """Select host-specific ArchivCZSK interfaces."""
 if 'conaar.host' in sys.modules:
-	from conaar.host import ArchivCZSK, client
+	from conaar.host import ArchivCZSK, client, stbinfo, auto_used_player2stype
 	from conaar.httpserver import AddonHttpRequestHandler
 else:
 	from Plugins.Extensions.archivCZSK.engine import client
 	from Plugins.Extensions.archivCZSK.archivczsk import ArchivCZSK
 	from Plugins.Extensions.archivCZSK.engine.httpserver import AddonHttpRequestHandler
+	from Plugins.Extensions.archivCZSK.engine.tools.stbinfo import stbinfo
+	from Plugins.Extensions.archivCZSK.engine.player.info import auto_used_player2stype
 
 
 def ArchivCZSKContentProvider(*args, **kwargs):
