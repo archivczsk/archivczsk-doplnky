@@ -1254,9 +1254,9 @@ class SkylinkContentProvider(ModuleContentProvider):
 	def playready_wanted(self):
 		return not self.drm_failed and self.get_setting('drm_playready')
 
-	def get_stream_info(self, asset_id):
+	def get_stream_info(self, asset_id, subtitles=False):
 		"""Returns the manifest and license URL - also used by the HTTP handler for the bouquet."""
-		stream = self.api.get_stream(asset_id, playready=self.playready_wanted())
+		stream = self.api.get_stream(asset_id, playready=self.playready_wanted(), subtitles=subtitles)
 
 		mpd_url = stream.get('url') or ''
 		if mpd_url:
@@ -1284,7 +1284,7 @@ class SkylinkContentProvider(ModuleContentProvider):
 			self.show_info(self._("Playback of stream with 1080p quality failed. Switching back to 720p quality."), noexit=True)
 
 		try:
-			stream = self.get_stream_info(asset_id)
+			stream = self.get_stream_info(asset_id, subtitles=library and self.get_setting('library_subtitles') != 'off')
 		except SkylinkSessionError:
 			self.session_expired()
 			return
@@ -1320,9 +1320,31 @@ class SkylinkContentProvider(ModuleContentProvider):
 			self.show_error(self._("No license URL received. The stream cannot be played."))
 			return
 
+		subs = self.select_subtitles(stream.get('subtitles')) if library else None
+
 		if not self.resolve_dash_streams(mpd_url, license_url, stream_title or stream.get('title') or '', live,
-		                                 stream.get('drm_system') or ''):
+		                                 stream.get('drm_system') or '', subs=subs):
 			self.show_error(self._("Failed to load the DASH stream."))
+
+	def select_subtitles(self, subtitles):
+		"""Address of the subtitle file for the player or None. Follows the library_subtitles setting:
+		off, auto (language of the service, then the other one of Slovak/Czech), ask."""
+		mode = self.get_setting('library_subtitles')
+		if not subtitles or mode == 'off':
+			return None
+
+		self.log_info('Library subtitles: %s' % ','.join(s['lang'] for s in subtitles))
+
+		if mode == 'ask':
+			idx = self.get_list_input([s['lang'].upper() for s in subtitles], self._("Available subtitles"))
+			return subtitles[idx]['url'] if idx is not None and 0 <= idx < len(subtitles) else None
+
+		preferred = ('sk', 'cs') if self.get_setting('brand') == 'slsk' else ('cs', 'sk')
+		for lang in preferred:
+			for s in subtitles:
+				if s['lang'] == lang:
+					return s['url']
+		return None
 
 	def limit_streams(self, streams):
 		"""Filters out streams above the configured resolution. When nothing would remain,
@@ -1364,7 +1386,7 @@ class SkylinkContentProvider(ModuleContentProvider):
 
 		return self.limit_streams(streams)
 
-	def resolve_dash_streams(self, manifest_url, license_url, title, live, drm_system=''):
+	def resolve_dash_streams(self, manifest_url, license_url, title, live, drm_system='', subs=None):
 		streams = self.resolve_streams_for_channel(manifest_url)
 		if not streams:
 			return False
@@ -1388,6 +1410,6 @@ class SkylinkContentProvider(ModuleContentProvider):
 				# some streams don't have a resolution in the manifest
 				'quality': s['height'] + 'p' if s.get('height') else 'max',
 			}
-			self.add_play(title, url, info_labels=info_labels, live=live)
+			self.add_play(title, url, info_labels=info_labels, live=live, subs=subs)
 
 		return True

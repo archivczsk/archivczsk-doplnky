@@ -3,6 +3,7 @@
 	<setting label="Service" id="brand" type="keyenum" values="slsk;Skylink SK|slcz;Skylink CZ" default="slsk" />
 	<setting label="Login name" id="username" type="text" default="" />
 	<setting label="Login password" id="password" type="password" default="" />
+	<setting label="Subtitles in the library" id="library_subtitles" type="keyenum" values="auto;Automatically (Slovak or Czech)|ask;Ask before playback|off;Disabled" default="auto" />
 	<setting label="Maximum resolution of the offered stream" id="max_resolution" type="keyenum" values="0;Unlimited|1080;1080p|720;720p|576;576p|480;480p|360;360p" default="0" />
 	<setting label="Enable adult channels" id="enable_adult" type="bool" default="true" />
 	<setting label="Show only channels included in my subscription" id="only_subscribed" type="bool" default="true" />

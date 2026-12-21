@@ -50,7 +50,10 @@ LOGIN_URL = 'https://m7.login.solocoo.tv/login'
 
 # Build number. It is written to the log and changes with every package, so the log shows
 # which build is running. A build change also forces one new schedule export.
-ADDON_BUILD = 16
+ADDON_BUILD = 17
+
+# three letter language codes of subtitles -> two letter ones
+SUBTITLE_LANGS = {'cze': 'cs', 'ces': 'cs', 'slo': 'sk', 'slk': 'sk', 'eng': 'en', 'pol': 'pl', 'hun': 'hu', 'ger': 'de', 'deu': 'de', 'fre': 'fr', 'fra': 'fr'}
 
 APP_VERSION = '13.3'
 FEATURE_LEVEL = 8
@@ -995,13 +998,20 @@ class SkylinkApi(object):
 		devices = self._assets_from(data) if not isinstance(data, list) else data
 		return [d for d in devices if isinstance(d, dict)]
 
-	def get_stream(self, asset_id, playready=False):
-		"""Returns the DASH manifest and license URL for the given item."""
+	def get_stream(self, asset_id, playready=False, subtitles=False):
+		"""Returns the DASH manifest and license URL for the given item.
+		subtitles - asks the server for subtitles as separate files (on demand titles)."""
 		player = PLAYER_INFO
+		if playready or subtitles:
+			player = dict(player)
+			player['capabilities'] = dict(player['capabilities'])
 		if playready:
 			# with PlayReady the server issues a key for 1080p too
-			player = dict(player)
-			player['capabilities'] = dict(player['capabilities'], drmSystems=['PlayReady'])
+			player['capabilities']['drmSystems'] = ['PlayReady']
+		if subtitles:
+			# the manifest carries subtitles as TTML in mp4, which Enigma2 players can't show. A player
+			# without embedded subtitles support gets them as separate text files in the answer.
+			player['capabilities']['embeddedSubtitles'] = False
 
 		result = self._api('/v1/assets/%s/play' % asset_id, data={'player': player})
 
@@ -1014,4 +1024,29 @@ class SkylinkApi(object):
 			'drm_system': drm.get('system') or '',
 			'media_type': result.get('mediaType') or '',
 			'title': result.get('statsChannelName') or '',
+			'subtitles': self.stream_subtitles(result),
 		}
+
+	@staticmethod
+	def stream_subtitles(result):
+		"""Subtitle files from the play answer - [{'lang': 'cs', 'url': ...}], one per language.
+		SRT is preferred to WebVTT and regular subtitles to other kinds (forced, hard of hearing)."""
+		best = {}
+		order = []
+		for s in (result or {}).get('subtitles') or []:
+			if not isinstance(s, dict):
+				continue
+			url = s.get('url') or ''
+			kind = (s.get('type') or '').upper()
+			if not url.startswith('http') or kind not in ('SRT', 'WEBVTT', 'VTT'):
+				continue
+			code = (s.get('language') or '').lower().split('-')[0]
+			lang = SUBTITLE_LANGS.get(code, code)
+			if not lang:
+				continue
+			rank = (0 if (s.get('purpose') or 'Regular') == 'Regular' else 1, 0 if kind == 'SRT' else 1)
+			if lang not in best:
+				order.append(lang)
+			if lang not in best or rank < best[lang][0]:
+				best[lang] = (rank, url)
+		return [{'lang': lang, 'url': best[lang][1]} for lang in order]
