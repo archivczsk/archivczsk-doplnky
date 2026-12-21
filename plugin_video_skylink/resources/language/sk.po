@@ -410,3 +410,18 @@ msgstr "Thrillery"
 
 msgid "War"
 msgstr "Vojnové"
+
+msgid "Subtitles in the library"
+msgstr "Titulky v knižnici"
+
+msgid "Automatically (Slovak or Czech)"
+msgstr "Automaticky (slovenské alebo české)"
+
+msgid "Ask before playback"
+msgstr "Opýtať sa pred prehraním"
+
+msgid "Disabled"
+msgstr "Vypnuté"
+
+msgid "Available subtitles"
+msgstr "Dostupné titulky"

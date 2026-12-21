@@ -1,3 +1,6 @@
+1.11: 21.12.2026
+- knižnica: titulky pri tituloch, ktoré ich ponúkajú (automaticky slovenské alebo české, dá sa zmeniť v nastaveniach)
+
 1.10: 19.12.2026
 - živé vysielanie: opravené prázdne kategórie podľa žánru
 - knižnica: opravené chýbajúce dlaždice poskytovateľov, ktoré majú len logo
