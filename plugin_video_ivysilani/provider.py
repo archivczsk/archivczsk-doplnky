@@ -126,18 +126,31 @@ class iVysilaniModuleArchive(CPModuleArchive):
 			menu = self.cp.create_ctx_menu()
 			menu.add_menu_item(self._("Go to program"), cmd=self.cp.list_seasons, show_id=epg['sidp'])
 
-			if epg.get('idec') is not None and epg.get('isPlayableNow') == True and epg.get('liveOnly', False) == False:
+			is_playable = (epg.get('idec') is not None and epg.get('isPlayableNow') == True and not epg.get('liveOnly', False))
+			if is_playable:
 				title = title + " - " + _I(epg["title"])
 				self.cp.add_fav_ctx_menu(menu, epg)
 			else:
-				title = title + " - " + _C('grey', epg["title"])
+				title = _C('yellow', '* ') + title + " - " + _C('grey', epg["title"])
 
 			info_labels = {
 				'plot': epg.get('description'),
 				'duration': int(epg.get('length') or 0) * 60
 			}
 
-			self.cp.add_video(title, epg.get('imageUrl'), info_labels, menu, cmd=self.cp.play_idec, idec=epg.get('idec') if epg.get('isPlayableNow') == True else None)
+			if is_playable:
+				self.cp.add_video(title, epg.get('imageUrl'), info_labels, menu, cmd=self.cp.play_idec, idec=epg.get('idec'))
+			else:
+				card_label = (epg.get('cardLabels') or {}).get('center')
+				if card_label and 'nemá práva' in card_label:
+					message = self._('Czech Television does not have internet rights for this programme.')
+				elif card_label and 'Pouze v' in card_label:
+					message = self._('This programme is available only on TV.')
+				else:
+					message = card_label or self._('This programme cannot be played from the iVysílání archive.')
+				if card_label and ('nemá práva' in card_label or 'Pouze v' in card_label):
+					message += '\n' + self._('This programme cannot be played from the iVysílání archive.')
+				self.cp.add_video(title, epg.get('imageUrl'), info_labels, menu, cmd=self.cp.show_info, msg=message)
 
 
 # ##################################################################################################################

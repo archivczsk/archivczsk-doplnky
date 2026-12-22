@@ -120,6 +120,15 @@ msgstr "vstavané"
 msgid "Check exteplayer3 version on startup"
 msgstr "Kontrola verzie exteplayer3 pri spustení"
 
+msgid "Czech Television does not have internet rights for this programme."
+msgstr "Česká televízia nemá práva na internetové vysielanie tohto programu."
+
+msgid "This programme is available only on TV."
+msgstr "Tento program je dostupný iba v televíznom vysielaní."
+
+msgid "This programme cannot be played from the iVysílání archive."
+msgstr "Tento program nie je možné prehrať z archívu iVysílání."
+
 #~ msgid "Live broadcasting"
 #~ msgstr "Živé vysielanie"
 

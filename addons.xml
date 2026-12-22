@@ -7,7 +7,7 @@
 <addon id="plugin.video.disneyplus" name="Disney+" version="2.10" hash="8c6ddc6625a646178656d74d5af22a2d" rhash="302538f492b908a309b044b14113925c" />
 <addon id="plugin.video.dupe" name="Dupe" version="1.10" hash="08925448ebd3fd6501c45ba4ee9422d9" rhash="286f5b2a82569e3b6c53ae1c92ff4b61" />
 <addon id="plugin.video.idnestv" name="iDNES.tv" version="1.9" hash="c439eabbea6370b2d511c8517d070c14" rhash="c439eabbea6370b2d511c8517d070c14" />
-<addon id="plugin.video.ivysilani" name="iVysílání - Česká televize" version="3.16" hash="709e3c89caebb41cca48dfde9391f399" rhash="a5f06eb510ac3d27083f2098513a669e" />
+<addon id="plugin.video.ivysilani" name="iVysílání - Česká televize" version="3.17" hash="523eab366e2d6300c8091eda5404a5ef" rhash="a6ee0ee83037c0efc54d4736b90bc8e3" />
 <addon id="plugin.video.jojplay" name="JOJ Play" version="1.10" hash="1d2ec5c8a2917dee3f9f6b6b32348408" rhash="126ea70ff23a0df7ae9ec2c2b0c53525" />
 <addon id="plugin.video.kvifftv" name="Kviff.tv" version="1.5" hash="e58bab2ee16316229dc14fb2cb1b89c9" rhash="c9a9c3232edd634eae12123b42e63c71" />
 <addon id="plugin.video.magiogo" name="Magio TV" version="1.38" hash="8eefad4141fb2f1aa314b773fd115399" rhash="b692c01703a8913547b54387aa54ad6a" />
