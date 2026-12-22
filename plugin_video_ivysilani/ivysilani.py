@@ -322,6 +322,10 @@ class iVysilani(object):
 					isPlayableNow
 					playableFrom
 					liveOnly
+					cardLabels
+					{
+						center
+					}
 					start
 					end
 				}
