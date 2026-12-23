@@ -1,3 +1,6 @@
+2026-12-23 [3.19]
+* oprava preklepu
+
 2026-12-23 [3.18]
 * pridaná podpora pre živé vysielanie s DRM (možnosť vypnúť v nastaveniach)
 
