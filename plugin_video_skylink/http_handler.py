@@ -2,6 +2,7 @@
 
 import re
 
+from tools_archivczsk.date_utils import iso8601_duration_to_seconds
 from tools_archivczsk.http_handler.dash import DashHTTPRequestHandler, stream_key_to_dash_url
 from tools_archivczsk.http_handler.playlive import PlayliveTVHTTPRequestHandler
 
@@ -140,6 +141,7 @@ class SkylinkHTTPRequestHandler(DashHTTPRequestHandler, PlayliveTVHTTPRequestHan
 		try:
 			self.keep_single_video_set(root, bandwidth)
 			self.align_live_timelines(root)
+			self.fix_buffer_time(root)
 		except Exception:
 			self.cp.log_exception()
 
@@ -237,6 +239,21 @@ class SkylinkHTTPRequestHandler(DashHTTPRequestHandler, PlayliveTVHTTPRequestHan
 				for _start, _end, t, d in keep:
 					e_s = e_timeline.makeelement('%sS' % ns, {'t': str(t), 'd': str(d)})
 					e_timeline.append(e_s)
+
+	# #################################################################################################
+
+	def fix_buffer_time(self, root):
+		"""Live: starts playback further from the live edge (same setting as in Oneplay).
+
+		Segments are only 2 seconds long. Conversion to TS (DVB TS player in the userbouquet) needs
+		a steady flow of data, so with a bigger distance new segments are always available in time."""
+		extra_cache_time = int(self.cp.get_setting('extra_cache_time') or 0) * 2
+		if extra_cache_time <= 0 or root.get('type') != 'dynamic':
+			return
+
+		buffer_time = iso8601_duration_to_seconds(root.get('minBufferTime'))
+		if buffer_time and buffer_time < 40:
+			root.set('minBufferTime', 'PT{}S'.format(buffer_time + extra_cache_time))
 
 	# #################################################################################################
 
