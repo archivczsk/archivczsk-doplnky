@@ -424,7 +424,7 @@ class HTTPRequestHandlerTemplate(AddonHttpRequestHandler):
 
 		for entry in self.get_drm_keys(pssh_list, self.scache.get(cache_key, {}).get('drm', {})):
 			entry_kid, entry_key = entry.split(':')
-			self.cp.log_debug("Retrieved DRM key for KID %s: %s" % (kid, entry_key))
+			self.cp.log_debug("Retrieved DRM key for KID %s:%s" % (entry_kid, entry_key))
 			if kid == entry_kid:
 				return self.reply_ok(request, entry_key)
 
