@@ -17,6 +17,7 @@
 	<category label="Advanced">
 		<setting label="Allow downloading of live broadcasting" id="download_live" type="bool" default="false" />
 		<setting label="Maximum bandwidth of the offered stream" id="max_bitrate" type="keyenum" values="0;Unlimited|8;8 Mbit/s|6;6 Mbit/s|4;4 Mbit/s|3;3 Mbit/s|2;2 Mbit/s" default="0" />
+		<setting label="Extra stream cache (in seconds)" id="extra_cache_time" type="enum" lvalues="0|2|4|6|8|10" default="0"/>
 		<setting label="Session key (set automatically)" id="user_key_id" type="text" default="" visible="false" />
 	</category>
 </settings>
