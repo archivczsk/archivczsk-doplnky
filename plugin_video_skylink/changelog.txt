@@ -1,3 +1,6 @@
+1.12: 23.12.2026
+- nové nastavenie: dodatočná vyrovnávacia pamäť živého vysielania (pomáha pri sekaní, hlavne s prehrávačom DVB TS)
+
 1.11: 21.12.2026
 - knižnica: titulky pri tituloch, ktoré ich ponúkajú (automaticky slovenské alebo české, dá sa zmeniť v nastaveniach)
 

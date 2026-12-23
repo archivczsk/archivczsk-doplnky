@@ -425,3 +425,6 @@ msgstr "Vypnuto"
 
 msgid "Available subtitles"
 msgstr "Dostupné titulky"
+
+msgid "Extra stream cache (in seconds)"
+msgstr "Dodatečná vyrovnávací paměť streamu (v sekundách)"

@@ -22,6 +22,7 @@
 		<setting label="Enable special section in main menu" id="enable_extra" type="bool" default="false" />
 		<setting label="Allow downloading of live broadcasting" id="download_live" type="bool" default="false" />
 		<setting label="Maximum bandwidth of the offered stream" id="max_bitrate" type="keyenum" values="0;Unlimited|8;8 Mbit/s|6;6 Mbit/s|4;4 Mbit/s|3;3 Mbit/s|2;2 Mbit/s" default="0" />
+		<setting label="Extra stream cache (in seconds)" id="extra_cache_time" type="enum" lvalues="0|2|4|6|8|10" default="0"/>
 		<setting label="Privacy mode for the license request" id="privacy_mode" type="bool" default="false" />
 		<setting label="Device (set automatically)" id="device_serial" type="text" default="" visible="false" />
 		<setting label="Session (set automatically after sign-in)" id="session" type="text" default="" visible="false" />
