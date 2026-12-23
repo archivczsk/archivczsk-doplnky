@@ -180,10 +180,12 @@ class iVysilani(object):
 	# #################################################################################################
 
 	def get_live_stream_data(self, channel_id):
+		live_drm = self.cp = self.get_setting('live_drm')
+
 		params = {
-			'canPlayDrm': 'false',
+			'canPlayDrm': 'true' if live_drm else 'false',
 			'quality': 'web',
-			'streamType': 'hls',
+			'streamType': 'dash' if live_drm else 'hls',
 			'origin': 'ivysilani',
 			'maxQualityCount': 5
 		}

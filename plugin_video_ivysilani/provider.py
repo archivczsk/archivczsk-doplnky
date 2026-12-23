@@ -508,6 +508,8 @@ class iVysilaniContentProvider(ModuleContentProvider):
 		if not manifest_url:
 			return False
 
+		self.log_debug("Resolving streams for manifest URL: %s" % manifest_url)
+
 		if 'streamType=hls' in manifest_url:
 			subs_enabled = self.get_setting('subtitles') != 'disabled'
 

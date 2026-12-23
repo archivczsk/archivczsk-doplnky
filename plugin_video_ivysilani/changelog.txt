@@ -1,3 +1,6 @@
+2026-12-23 [3.18]
+* pridaná podpora pre živé vysielanie s DRM (možnosť vypnúť v nastaveniach)
+
 2026-12-22 [3.17]
 * označení pořadů bez internetových práv v archivu, zobrazení důvodu při výběru a překlady cs/sk
 
