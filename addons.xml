@@ -3,11 +3,11 @@
 <addon id="plugin.video.aktualne" name="Aktuálně (video)" version="1.9" hash="51901faaad9e22a58b27d85636277bd0" rhash="51901faaad9e22a58b27d85636277bd0" />
 <addon id="plugin.video.antiktv" name="Antik TV" version="2.41" hash="d0de4f5a884c103e65a50e661af38745" rhash="2121fa9b91e8c72a454f7778a0f5ea73" />
 <addon id="plugin.video.autosalontv" name="Autosalon" version="1.10" hash="3164a5a3d892c05e174420213b25f80e" rhash="3164a5a3d892c05e174420213b25f80e" />
-<addon id="plugin.video.canalplus" name="Canal+" version="1.10" hash="af1ad59a9d3b859c1007328379e46368" rhash="7a5c4e66e5483f45ee92726cbc729d2f" />
+<addon id="plugin.video.canalplus" name="Canal+" version="1.11" hash="ed17027f3594bdd33c58b7eec7ded421" rhash="0470a4ba95856fff3786ee6c84591f9c" />
 <addon id="plugin.video.disneyplus" name="Disney+" version="2.10" hash="8c6ddc6625a646178656d74d5af22a2d" rhash="302538f492b908a309b044b14113925c" />
 <addon id="plugin.video.dupe" name="Dupe" version="1.10" hash="08925448ebd3fd6501c45ba4ee9422d9" rhash="286f5b2a82569e3b6c53ae1c92ff4b61" />
 <addon id="plugin.video.idnestv" name="iDNES.tv" version="1.9" hash="c439eabbea6370b2d511c8517d070c14" rhash="c439eabbea6370b2d511c8517d070c14" />
-<addon id="plugin.video.ivysilani" name="iVysílání - Česká televize" version="3.17" hash="523eab366e2d6300c8091eda5404a5ef" rhash="a6ee0ee83037c0efc54d4736b90bc8e3" />
+<addon id="plugin.video.ivysilani" name="iVysílání - Česká televize" version="3.18" hash="6b6fea6c0f44fc011d1c2c80fe1de0fc" rhash="93fe4dcf932c0132dc64c0c78a693a17" />
 <addon id="plugin.video.jojplay" name="JOJ Play" version="1.10" hash="1d2ec5c8a2917dee3f9f6b6b32348408" rhash="126ea70ff23a0df7ae9ec2c2b0c53525" />
 <addon id="plugin.video.kvifftv" name="Kviff.tv" version="1.5" hash="e58bab2ee16316229dc14fb2cb1b89c9" rhash="c9a9c3232edd634eae12123b42e63c71" />
 <addon id="plugin.video.magiogo" name="Magio TV" version="1.38" hash="8eefad4141fb2f1aa314b773fd115399" rhash="b692c01703a8913547b54387aa54ad6a" />
@@ -23,7 +23,7 @@
 <addon id="plugin.video.rebittv" name="Rebit.tv" version="1.19" hash="684c6c89d82ee46fd89b7fe5ef6f024a" rhash="8b8083aa255431790d0948b10f5864d5" />
 <addon id="plugin.video.rtvs.sk" name="stvr.sk" version="1.19.0" hash="29f3855f240dd85d1b5679df4906895f" rhash="29f3855f240dd85d1b5679df4906895f" />
 <addon id="plugin.video.sktonline" name="SkTonline" version="2.11" hash="4ea8dca4b52650936e196dec43b4edb9" rhash="6e7f9739ff1666166d451c70fedb20e6" />
-<addon id="plugin.video.skylink" name="Skylink Live TV" version="1.11" hash="72505cd5bac76b9c3d33477da9b83c0e" rhash="5ef2619fdbceb4d977050dd2a1c96239" />
+<addon id="plugin.video.skylink" name="Skylink Live TV" version="1.12" hash="d16b3511d46979403786826f7c64c9f7" rhash="e97d15b02113e1796e7571fa5f60867f" />
 <addon id="plugin.video.sledovanitv" name="Sledovani.tv" version="2.27" hash="edb43114ec5471648cdd48bb547c802e" rhash="2a90785cdeda104dc92efc2608394710" />
 <addon id="plugin.video.sosac.ph" name="Sosáč" version="2.14" hash="be5bd3333ca5e13048a75e6d1b7b14c9" rhash="95205059f9627bf322715844046944c6" />
 <addon id="plugin.video.stalker" name="Stalker" version="1.12" hash="470d1a5830db8cef7ba81965d8150981" rhash="470d1a5830db8cef7ba81965d8150981" />
@@ -42,11 +42,11 @@
 <addon id="plugin.video.voyo" name="VOYO" version="1.15" hash="50d111b2833c78c259d6ef04a9a66747" rhash="a6e7d6656d032f64ad7c4f30a4eef408" />
 <addon id="plugin.video.webshare" name="Webshare.cz" version="2.1" hash="c37dff0da3bff880cf2a5bc4b0f0bc2f" rhash="df865ec823038b107309adbafb134e1b" />
 <addon id="plugin.video.yt" name="YouTube" version="3.7" hash="c9f037d21536841de3ae7937f4f5b687" rhash="800b9766d8f4ef77e3629bb8c951ced1" />
-<addon id="tools.archivczsk" name="Addons base" version="3.35" hash="d52ec419b069b8a86c9fa3c9434443b7" rhash="cb7a9dd260f119520fd30f15632c56a1" />
+<addon id="tools.archivczsk" name="Addons base" version="3.36" hash="ec33701745d6cc4ba3698094ec18cd59" rhash="2f0c9d684109b0439863e816defd847f" />
 <addon id="tools.cenc" name="Content encryption support" version="1.16" hash="d417f745558a6668da5b064aa2f7a424" rhash="d417f745558a6668da5b064aa2f7a424" />
-<addon id="tools.player.aarch64" name="Exteplayer3 and ffmpeg for AARCH64" version="1.10" arch="aarch64" hash="9cd3edb863e886d5dfd32320152c0f6f" rhash="9cd3edb863e886d5dfd32320152c0f6f" />
-<addon id="tools.player.armv7l" name="Exteplayer3 and ffmpeg for ARM" version="1.10" arch="armv7l" hash="5abcd3f524959fad35fc1fc8918efd48" rhash="5abcd3f524959fad35fc1fc8918efd48" />
-<addon id="tools.player.mips" name="Exteplayer3 and ffmpeg for MIPS" version="1.10" arch="mips" hash="4f03f6702d369e70da389b8938e446fc" rhash="4f03f6702d369e70da389b8938e446fc" />
+<addon id="tools.player.aarch64" name="Exteplayer3 and ffmpeg for AARCH64" version="1.11" arch="aarch64" hash="6cab171ada3cd985f39c56931488a0ab" rhash="6cab171ada3cd985f39c56931488a0ab" />
+<addon id="tools.player.armv7l" name="Exteplayer3 and ffmpeg for ARM" version="1.11" arch="armv7l" hash="5f6ee7da49ce219d9abff995e68930b6" rhash="5f6ee7da49ce219d9abff995e68930b6" />
+<addon id="tools.player.mips" name="Exteplayer3 and ffmpeg for MIPS" version="1.11" arch="mips" hash="562ada4142de99679d45cb03f432556f" rhash="562ada4142de99679d45cb03f432556f" />
 <addon id="tools.xbmc" name="xbmc addons helper" version="1.5" hash="3c13f673a3cb346c95846cbe7444f300" rhash="3c13f673a3cb346c95846cbe7444f300" />
 <addon id="plugin.video.archivo2tv" name="Archív O2TV" version="0" supported="no"><extension point="archivczsk.addon.metadata"><broken>Prevádzka služby O2TV bola ukončená. Pokračovaním je služba Oneplay.</broken></extension></addon>
 <addon id="plugin.video.eurosport" name="Eurosport player" version="0" supported="no"><extension point="archivczsk.addon.metadata"><broken>Prevádzka služby eurosport player bola ukončená.</broken></extension></addon>
