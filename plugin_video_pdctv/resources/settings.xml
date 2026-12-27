@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings>
+	<setting label="E-mail (PDC.tv account)" id="username" type="text" default=""/>
+	<setting label="Password (used only to sign in, not stored)" id="password" type="password" default=""/>
+	<setting label="Account status" id="account_status" type="text" default=""/>
+	<setting label="Entitlements" id="account_entitlements" type="text" default=""/>
+	<setting label="Show videos" id="access_filter" type="keyenum" values="account;By my account|all;All videos|free;Free only|freemium;Freemium only|pdctv;Premium only" default="account"/>
+	<setting label="Default sorting" id="default_sort" type="keyenum" values="newest;Newest first|oldest;Oldest first|longest;Longest first|shortest;Shortest first|title_asc;Title A-Z|title_desc;Title Z-A" default="newest"/>
+	<setting label="Videos per page" id="page_size" type="keyenum" values="25;25|50;50|100;100" default="50"/>
+	<setting label="Number of remembered searches" id="keep-searches" type="labelenum" values="0|5|10|15|20|25|30" default="10"/>
+	<setting label="Show access badges (FREE / FREEMIUM / PREMIUM)" id="show_badges" type="bool" default="true"/>
+	<setting label="Maximum bandwidth of the offered stream" id="max_bitrate" type="keyenum" values="0;Unlimited|8;8 Mbit/s|6;6 Mbit/s|4;4 Mbit/s|3;3 Mbit/s|2;2 Mbit/s" default="0"/>
+	<setting label="Country for availability check" id="country_code" type="keyenum" values="CZ;Czech Republic|SK;Slovakia" default="CZ"/>
+</settings>

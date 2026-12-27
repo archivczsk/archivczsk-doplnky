@@ -1,0 +1,272 @@
+# PDC.tv addon for ArchivCZSK - Slovak translation.
+msgid ""
+msgstr ""
+"Project-Id-Version: plugin_video_pdctv\n"
+"Language: sk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Not signed in"
+msgstr "Neprihlásený"
+
+msgid "Newest first"
+msgstr "Od najnovších"
+
+msgid "Oldest first"
+msgstr "Od najstarších"
+
+msgid "Longest first"
+msgstr "Od najdlhších"
+
+msgid "Shortest first"
+msgstr "Od najkratších"
+
+msgid "Title A-Z"
+msgstr "Názov A–Z"
+
+msgid "Title Z-A"
+msgstr "Názov Z–A"
+
+msgid "By my account"
+msgstr "Podľa môjho účtu"
+
+msgid "All videos"
+msgstr "Všetky videá"
+
+msgid "Free only"
+msgstr "Len Free"
+
+msgid "Freemium only"
+msgstr "Len Freemium"
+
+msgid "Premium only"
+msgstr "Len Premium"
+
+msgid "Premium (paid subscription)"
+msgstr "Premium (platené predplatné)"
+
+msgid "Paid account"
+msgstr "Platený účet"
+
+msgid "Unpaid account"
+msgstr "Neplatený účet"
+
+msgid "Change sorting"
+msgstr "Zmeniť radenie"
+
+msgid "Change shown videos"
+msgstr "Zmeniť zobrazené videá"
+
+msgid "Live & schedule"
+msgstr "Naživo a program"
+
+msgid "Categories"
+msgstr "Kategórie"
+
+msgid "Newest videos"
+msgstr "Najnovšie videá"
+
+msgid "Full matches (30+ min)"
+msgstr "Celé zápasy (30+ min)"
+
+msgid "By year"
+msgstr "Podľa roku"
+
+msgid "Top PDC players"
+msgstr "TOP hráči PDC"
+
+msgid "Search"
+msgstr "Hľadať"
+
+msgid "Sorting"
+msgstr "Radenie"
+
+msgid "Show"
+msgstr "Zobraziť"
+
+msgid "LIVE"
+msgstr "NAŽIVO"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "Free (no account needed)"
+msgstr "Free (bez účtu)"
+
+msgid "Freemium (free account)"
+msgstr "Freemium (bezplatný účet)"
+
+msgid "Highlights"
+msgstr "Zostrihy"
+
+msgid "Full replays"
+msgstr "Celé záznamy"
+
+msgid "Nine-dart finishes"
+msgstr "Deväťšípkové zatvorenia"
+
+msgid "Interviews"
+msgstr "Rozhovory"
+
+msgid "Classic matches"
+msgstr "Klasické zápasy"
+
+msgid "The Darts Show"
+msgstr "The Darts Show"
+
+msgid "Special features"
+msgstr "Špeciály"
+
+msgid "Featured"
+msgstr "Odporúčané"
+
+msgid "This video needs a free PDC.tv account.\nEnter your e-mail and password in the addon settings."
+msgstr "Toto video vyžaduje bezplatný účet PDC.tv.\nZadajte e-mail a heslo v nastaveniach doplnku."
+
+msgid "This video needs a paid PDC.tv subscription.\nSign in with a subscribed account in the addon settings."
+msgstr "Toto video vyžaduje platené predplatné PDC.tv.\nPrihláste sa účtom s predplatným v nastaveniach doplnku."
+
+msgid "This video needs a paid PDC.tv subscription."
+msgstr "Toto video vyžaduje platené predplatné PDC.tv."
+
+msgid "This video is not available in your country."
+msgstr "Toto video nie je vo vašej krajine dostupné."
+
+msgid "Too many streams are playing on your account.\nStop playback on another device and try again."
+msgstr "Na vašom účte beží príliš veľa prehrávaní.\nZastavte prehrávanie na inom zariadení a skúste to znova."
+
+msgid "Your PDC.tv account is blocked."
+msgstr "Váš účet PDC.tv je zablokovaný."
+
+msgid "Playback is not available"
+msgstr "Prehrávanie nie je dostupné"
+
+msgid "Signed in to PDC.tv"
+msgstr "Prihlásenie k PDC.tv prebehlo úspešne"
+
+msgid "Failed to load data from PDC.tv"
+msgstr "Nepodarilo sa načítať dáta z PDC.tv"
+
+msgid "Access"
+msgstr "Prístup"
+
+msgid "Live broadcasts, broadcast schedule and all PDC.tv channels."
+msgstr "Priame prenosy, program vysielania a všetky kanály PDC.tv."
+
+msgid "Videos sorted by PDC.tv categories."
+msgstr "Videá rozdelené podľa kategórií PDC.tv."
+
+msgid "The latest videos from the whole archive."
+msgstr "Najnovšie videá z celého archívu."
+
+msgid "Long videos - mostly full matches and replays."
+msgstr "Dlhé videá – hlavne celé zápasy a záznamy."
+
+msgid "The archive divided by year of publication."
+msgstr "Archív rozdelený podľa roku zverejnenia."
+
+msgid "Videos of players from the top of the PDC Order of Merit."
+msgstr "Videá hráčov zo špičky rebríčka PDC Order of Merit."
+
+msgid "Search in titles, players and tags."
+msgstr "Hľadanie v názvoch, hráčoch a štítkoch."
+
+msgid "No live broadcast right now"
+msgstr "Práve neprebieha žiadny priamy prenos"
+
+msgid "Schedule"
+msgstr "Program"
+
+msgid "All channels"
+msgstr "Všetky kanály"
+
+msgid "NOW"
+msgstr "TERAZ"
+
+msgid "Broadcast"
+msgstr "Vysielanie"
+
+msgid "and older"
+msgstr "a staršie"
+
+msgid "No videos found"
+msgstr "Nenašli sa žiadne videá"
+
+msgid "Published"
+msgstr "Zverejnené"
+
+msgid "Category"
+msgstr "Kategória"
+
+msgid "Tags"
+msgstr "Štítky"
+
+msgid "Available in"
+msgstr "Dostupné v"
+
+msgid "Not available in"
+msgstr "Nedostupné v"
+
+msgid "UPCOMING"
+msgstr "ČOSKORO"
+
+msgid "PAST"
+msgstr "PREBEHLO"
+
+msgid "Press OK to change sorting of this list."
+msgstr "Stlačením OK zmeníte radenie tohto zoznamu."
+
+msgid "Press OK to choose which videos are shown by access level."
+msgstr "Stlačením OK vyberiete, ktoré videá sa zobrazia podľa úrovne prístupu."
+
+msgid "Status"
+msgstr "Stav"
+
+msgid "not available in"
+msgstr "nedostupné v"
+
+msgid "Login to PDC.tv failed"
+msgstr "Prihlásenie k PDC.tv zlyhalo"
+
+msgid "E-mail (PDC.tv account)"
+msgstr "E-mail (účet PDC.tv)"
+
+msgid "Password (used only to sign in, not stored)"
+msgstr "Heslo (len na prihlásenie, neukladá sa)"
+
+msgid "Account status"
+msgstr "Stav účtu"
+
+msgid "Entitlements"
+msgstr "Oprávnenia"
+
+msgid "Show videos"
+msgstr "Zobraziť videá"
+
+msgid "Default sorting"
+msgstr "Predvolené radenie"
+
+msgid "Videos per page"
+msgstr "Videí na stránku"
+
+msgid "Number of remembered searches"
+msgstr "Počet zapamätaných hľadaní"
+
+msgid "Show access badges (FREE / FREEMIUM / PREMIUM)"
+msgstr "Zobraziť štítky prístupu (FREE / FREEMIUM / PREMIUM)"
+
+msgid "Maximum bandwidth of the offered stream"
+msgstr "Maximálny dátový tok ponúkaného streamu"
+
+msgid "Unlimited"
+msgstr "Neobmedzene"
+
+msgid "Country for availability check"
+msgstr "Krajina pre kontrolu dostupnosti"
+
+msgid "Czech Republic"
+msgstr "Česko"
+
+msgid "Slovakia"
+msgstr "Slovensko"

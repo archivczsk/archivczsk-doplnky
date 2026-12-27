@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.pdctv" name="PDC.tv" provider-name="IDžOR" version="1.0">
+	<requires>
+		<import addon="enigma2.archivczsk" version="3.9.0"/>
+		<import addon="tools.archivczsk" version="3.34" />
+	</requires>
+	<extension point="archivczsk.addon.video"/>
+	<extension point="archivczsk.addon.metadata">
+		<description>Darts videos and live broadcasts of the Professional Darts Corporation. Free videos play without an account, Freemium needs a free account, Premium a paid subscription.</description>
+		<description lang="sk">Šípkárske videá a priame prenosy Professional Darts Corporation. Free videá hrajú bez účtu, Freemium vyžaduje bezplatný účet, Premium platené predplatné.</description>
+		<description lang="cs">Šipkařská videa a živé přenosy Professional Darts Corporation. Free videa hrají bez účtu, Freemium vyžaduje bezplatný účet, Premium placené předplatné.</description>
+	</extension>
+</addon>
