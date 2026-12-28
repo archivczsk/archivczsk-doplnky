@@ -434,6 +434,49 @@ class Sosac(object):
 
 	# ##################################################################################################################
 
+	def get_titles(self, path, params, req_session=None):
+		'''
+		Returns tuple with number of items returned by server and list of (id, year, languages, is_adult, names).
+		It is used by quick search, that needs names of all titles, so nothing else is processed or cached here.
+		It can be called from background thread, so there must not be any interaction with GUI.
+		'''
+		resp = (req_session or self.req_session).get(self.api_address + path, params=params, headers={'User-Agent': self.user_agent}, timeout=60)
+		resp.raise_for_status()
+		data = resp.json()
+
+		result = []
+		for item in data:
+			try:
+				year = int(item.get('y') or 0)
+			except ValueError:
+				year = 0
+
+			result.append( (item['_id'], year, item.get('d') or [], u'Erotické' in (item.get('g') or []), item.get('n') or {},) )
+
+		return len(data), result
+
+	# ##################################################################################################################
+
+	def get_title_detail(self, category, item_id, title, check_login=True):
+		'''
+		Returns full item for movie or tv show
+		'''
+		if category == 'movies':
+			item = self.call_api('movies/' + str(item_id), check_login=check_login)
+			return self.convert_movie_item(item) if item and item.get('_id') else None
+
+		# detail of tv show contains data for all episodes, so it's faster to search for it
+		params = self.make_paging_params(1)
+		params.update({'q': title.encode('utf-8')})
+
+		for item in self.call_api(category + '/simple-search', params=params, check_login=check_login):
+			if str(item['_id']) == str(item_id):
+				return self.convert_movie_item(item)
+
+		return None
+
+	# ##################################################################################################################
+
 	def search_advanced(self, category, search_params, page):
 		result = []
 

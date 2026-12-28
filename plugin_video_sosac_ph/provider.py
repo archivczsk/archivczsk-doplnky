@@ -181,6 +181,8 @@ class SosacContentProvider(CommonContentProvider):
 		self.login_optional_settings_names = ('streamujtv_user', 'streamujtv_pass', 'sosac_user', 'sosac_pass')
 		self.sosac = None
 		self.login_msg = None
+		self.title_catalogue = None
+		self.quick_search_state = {}
 		self.load_watched()
 
 	# ##################################################################################################################
@@ -239,6 +241,7 @@ class SosacContentProvider(CommonContentProvider):
 	# #################################################################################################
 
 	def list_movies_menu(self):
+		self.add_quick_search(self._("Quick search by title"), 'movies')
 		self.add_search_dir(search_id='movies')
 
 		info_labels = self._('Advanced search by many parameters')
@@ -301,6 +304,7 @@ class SosacContentProvider(CommonContentProvider):
 	# #################################################################################################
 
 	def list_tvshows_menu(self):
+		self.add_quick_search(self._("Quick search by title"), 'serials')
 		self.add_search_dir(search_id='tvshows')
 
 		info_labels = self._('Advanced search by many parameters')
@@ -354,6 +358,9 @@ class SosacContentProvider(CommonContentProvider):
 	# #################################################################################################
 
 	def list_search_menu(self):
+		self.add_quick_search(self._("Quick movies search"), 'movies')
+		self.add_quick_search(self._("Quick TV shows search"), 'serials')
+
 		self.add_search_dir(self._("Simple movies search"), search_id='movies')
 
 		info_labels = self._('Advanced search by many parameters')
@@ -921,6 +928,110 @@ class SosacContentProvider(CommonContentProvider):
 				self.add_dir(val[1], cmd=self.list_movies, stream=stream, **{key_name: val[0]} )
 			else:
 				self.add_dir(val[1], cmd=self.list_tvshows, stream=stream, **{key_name: val[0]} )
+
+	# #################################################################################################
+
+	def add_quick_search(self, title, category):
+		if self.get_engine_version() == 'conaar':
+			# quick search has its own Enigma2 screen, that is not available there
+			return
+
+		info_labels = self._('Fast selection of title using matrix of letters or numbers on remote control')
+		# movie is played directly, but tv show opens list of seasons
+		add_item = self.add_video if category == 'movies' else self.add_dir
+		add_item(title, self.get_icon('movies-tvshows-a-z'), info_labels, cmd=self.quick_search, category=category)
+
+	# #################################################################################################
+
+	def get_title_catalogue(self, category):
+		'''
+		Returns catalogue with all titles used by quick search
+		'''
+		from .titleindex import Catalogue, create_record
+
+		sosac = self.sosac
+		req_session = self.get_requests_session()
+
+		def fetch(path, **params):
+			count, items = sosac.get_titles(path, params, req_session)
+			return count, [ create_record(*item) for item in items ]
+
+		def fetch_page(stream, letter, page, page_size):
+			params = { 'pocet': page_size, 'stranka': page }
+			if letter:
+				params['l'] = letter
+			return fetch(category + '/lists/' + stream, **params)
+
+		def search_page(text, page_size):
+			return fetch(category + '/simple-search', q=text, pocet=page_size, stranka=1)
+
+		# list with dubbing is needed, because dubbing can be added also to old movies
+		news_streams = ('last-added', 'news-with-dubbing',) if category == 'movies' else ('last-added',)
+		catalogue = Catalogue.get(self.data_dir, category, fetch_page, search_page, news_streams, self.log_info)
+
+		disable_adult = not self.get_setting('enable-adult')
+
+		no_lang_filter = self.get_setting('item-lang-filter') == 'all' or self.get_setting('stream-lang-filter').startswith('all')
+
+		def accept(langs, adult):
+			if disable_adult and adult:
+				return False
+			return no_lang_filter or not langs or self.lang_filter_passed({'lang': langs})
+
+		checksum = self.get_settings_checksum( ('enable-adult', 'item-lang-filter', 'stream-lang-filter', 'dubbed-lang',) )
+		catalogue.set_filter(checksum, self.lang_list[:], accept)
+
+		# only one catalogue is kept in memory
+		self.title_catalogue = catalogue
+		return catalogue
+
+	# #################################################################################################
+
+	def quick_search(self, category):
+		from .quicksearch import open_quick_search
+		from .titleindex import TITLE, ID
+
+		self.build_lang_lists()
+
+		def get_detail(entry):
+			# called from background thread
+			item = self.sosac.get_title_detail(category, entry[ID], entry[TITLE], check_login=False)
+			if not item:
+				return None
+
+			info = [ u'%s %s %%' % (name, value[0]) for name, value in item['rating'].items() ]
+			if item['duration'] and category == 'movies':
+				info.append('%d:%02d' % (item['duration'] // 3600, (item['duration'] % 3600) // 60))
+
+			genre = (u'[' + u' / '.join(item['genre']) + u']\n') if item['genre'] else u''
+			return {
+				'img': item['img'],
+				'info': '   '.join(info),
+				'plot': genre + (item['plot'] or u'')
+			}
+
+		title = self._("Movies") if category == 'movies' else self._("Tv Shows")
+		title = '%s / %s' % (title, self._("Quick search by title"))
+
+		entry = open_quick_search(self.get_gui_session(), self.sosac.api_label, title, self.get_title_catalogue(category), category == 'movies', self.quick_search_state.setdefault(category, {}), get_detail, self._)
+		if not entry:
+			raise AddonSilentExitException("User has not choosed any title")
+
+		item = self.sosac.get_title_detail(category, entry[ID], entry[TITLE])
+		if not item:
+			self.show_info(self._("Nothing found"))
+			return
+
+		if category == 'movies':
+			self.resolve_video_streams(item)
+		else:
+			self.list_series(item)
+
+	# #################################################################################################
+
+	def get_gui_session(self):
+		# functions available in content provider are bound to ArchivCZSK's provider that holds Enigma2 session
+		return self.open_simple_config.__self__.session
 
 	# #################################################################################################
 

@@ -1002,6 +1002,150 @@ msgstr ""
 msgid "Maximal offered stream quality"
 msgstr "Maximálna ponúkaná kvalita streamu"
 
+msgid "Quick movies search"
+msgstr "Rýchle hľadanie filmov"
+
+msgid "Quick TV shows search"
+msgstr "Rýchle hľadanie seriálov"
+
+msgid "Quick search by title"
+msgstr "Rýchle hľadanie podľa názvu"
+
+msgid "Fast selection of title using matrix of letters or numbers on remote control"
+msgstr "Rýchly výber názvu pomocou matice písmen alebo číslic na diaľkovom ovládači"
+
+msgid "Delete letter"
+msgstr "Zmazať písmeno"
+
+msgid "Delete all"
+msgstr "Zmazať všetko"
+
+msgid "space"
+msgstr "medzera"
+
+msgid "delete"
+msgstr "zmazať"
+
+msgid "list"
+msgstr "zoznam"
+
+msgid "choose title"
+msgstr "výber názvu"
+
+msgid "Numbers"
+msgstr "Číslice"
+
+msgid "Letter matrix"
+msgstr "Matica písmen"
+
+msgid "All languages"
+msgstr "Všetky jazyky"
+
+msgid "Only CZ/SK dubbing"
+msgstr "Len CZ/SK dabing"
+
+msgid "Pressed on remote control"
+msgstr "Stlačené na ovládači"
+
+msgid "Loading of titles failed"
+msgstr "Názvy sa nepodarilo načítať"
+
+msgid "Loading titles"
+msgstr "Načítavam názvy"
+
+msgid "Arrows choose letter, OK adds it"
+msgstr "Šípky vyberajú písmeno, OK ho pridá"
+
+msgid "Each letter = one press of number"
+msgstr "Každé písmeno = jedno stlačenie číslice"
+
+msgid "Nothing found"
+msgstr "Nič sa nenašlo"
+
+msgid "Found titles"
+msgstr "Nájdených titulov"
+
+msgid "Title contains"
+msgstr "Názov obsahuje"
+
+msgid "Choose letters or press numbers on remote control. For example 2-8-2-8 will find AVATAR."
+msgstr "Vyberte písmená, alebo píšte číslicami na ovládači. Napríklad 2-8-2-8 nájde AVATAR."
+
+msgid "At the beginning of title"
+msgstr "Na začiatku názvu"
+
+msgid "Inside of title"
+msgstr "Vnútri názvu"
+
+msgid "In the middle of word"
+msgstr "Uprostred slova"
+
+msgid "update"
+msgstr "aktualizovať"
+
+msgid "Updating list of movies"
+msgstr "Aktualizujem zoznam filmov"
+
+msgid "Updating list of tv shows"
+msgstr "Aktualizujem zoznam seriálov"
+
+msgid "still searching in the one from"
+msgstr "zatiaľ hľadám v tom z"
+
+msgid "Downloading list of movies for the first time"
+msgstr "Prvýkrát sťahujem zoznam filmov"
+
+msgid "Downloading list of tv shows for the first time"
+msgstr "Prvýkrát sťahujem zoznam seriálov"
+
+msgid "Update failed"
+msgstr "Aktualizácia zlyhala"
+
+msgid "list is from"
+msgstr "zoznam je z"
+
+msgid "List of movies from"
+msgstr "Zoznam filmov z"
+
+msgid "List of tv shows from"
+msgstr "Zoznam seriálov z"
+
+msgid "Download only news"
+msgstr "Stiahnuť len novinky"
+
+msgid "Last added titles, takes a few seconds"
+msgstr "Naposledy pridané, pár sekúnd"
+
+msgid "Download whole list again"
+msgstr "Stiahnuť celý zoznam znovu"
+
+msgid "All titles, can take a few minutes"
+msgstr "Všetky názvy, môže trvať aj niekoľko minút"
+
+msgid "News downloaded"
+msgstr "Novinky naposledy"
+
+msgid "Whole list downloaded"
+msgstr "Celý zoznam naposledy"
+
+msgid "number of titles"
+msgstr "počet titulov"
+
+msgid "OK = start, EXIT = back"
+msgstr "OK = spustiť, EXIT = späť"
+
+msgid "Update of the list of movies"
+msgstr "Aktualizácia zoznamu filmov"
+
+msgid "Update of the list of tv shows"
+msgstr "Aktualizácia zoznamu seriálov"
+
+msgid "shown first"
+msgstr "zobrazených prvých"
+
+msgid "OK = open"
+msgstr "OK = otvoriť"
+
 #~ msgid "You don't have access to this content! Set correct login username and password for sosac in addon's settings."
 #~ msgstr "K tomuto obsahu nemáte prístup! V nastaveniach doplnku zadajte správne prihlasovacie meno a heslo pre sosáč ."
 
