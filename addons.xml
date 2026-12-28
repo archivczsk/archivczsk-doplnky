@@ -17,6 +17,7 @@
 <addon id="plugin.video.novaplus" name="TV Nova" version="3.17" hash="d229343a14f80917fbf56f0f9b63df7e" rhash="bc47cc7d3d09f857cfc69242d432e91d" />
 <addon id="plugin.video.oneplay" name="Oneplay" version="1.36" hash="e2874330472aea023628a92ccae52253" rhash="912e8e12cf799e56d427cc85b3778184" />
 <addon id="plugin.video.orangetv" name="OrangeTV" version="2.33" hash="bd96a53d4ec5447874be49538f0c123c" rhash="1627fb1dcb864d00f9193ea42692ff59" />
+<addon id="plugin.video.pdctv" name="PDC.tv" version="1.0" hash="525f94955dc22df4a4e58e90db2d9e24" rhash="ebd89c19a5365208d5f1e10aa5b89426" />
 <addon id="plugin.video.pohadkar.cz" name="Pohádkář.cz" version="1.6.0" hash="9c244353c8ded63d6f620b855784b3c3" rhash="9c244353c8ded63d6f620b855784b3c3" />
 <addon id="plugin.video.prehrajto" name="Prehraj.to" version="1.7" hash="8a1592d58ef414f072cf5263242ef333" rhash="5eeea4490edd7f1e5a20f87f3bd58c75" />
 <addon id="plugin.video.primaplus" name="Prima+" version="1.19" hash="622ea08b3f92c4f659514ae24479067e" rhash="3642b1267334ed837e6504ffdf9061ab" />
