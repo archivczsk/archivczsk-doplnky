@@ -1,3 +1,7 @@
+2.15: 28.12.2026
+- pridané rýchle vyhľadávanie filmov a seriálov podľa názvu pomocou matice písmen alebo číslic na diaľkovom ovládači
+- pridané "Práve hrá" - nájde program, ktorý práve beží na naladenej stanici, voliteľne aj ako položka v hlavnom menu prijímača
+
 2.14: 15.12.2026
 - úprava po zmenách v závislostiach doplnku
 
