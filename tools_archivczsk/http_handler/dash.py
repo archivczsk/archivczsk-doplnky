@@ -316,6 +316,19 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 			for e in element.findall('{}ContentProtection'.format(ns)):
 				element.remove(e)
 
+		def cleanup_empty_adaptations():
+			# remove empty AdaptationSets
+			for e_period in root.findall('{}Period'.format(ns)):
+				for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):
+					if len(e_adaptation_set.findall('{}Representation'.format(ns))) == 0:
+						e_period.remove(e_adaptation_set)
+
+			# remove empty Periods
+			for e_period in root.findall('{}Period'.format(ns)):
+				if len(e_period.findall('{}AdaptationSet'.format(ns))) == 0:
+					root.remove(e_period)
+
+
 		if drm_api_level >= 2:
 			# we have more advanced DRM capabilities available, so we can skip most of the modifications and let the player handle DRM directly
 			cached_data = {'drm': drm}
@@ -376,16 +389,7 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 						if kid_rep_mapping[e_rep.get('id')]['decryptable'] == False:
 							e_adaptation_set.remove(e_rep)
 
-			# remove empty AdaptationSets
-			for e_period in root.findall('{}Period'.format(ns)):
-				for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):
-					if len(e_adaptation_set.findall('{}Representation'.format(ns))) == 0:
-						e_period.remove(e_adaptation_set)
-
-			# remove empty Periods
-			for e_period in root.findall('{}Period'.format(ns)):
-				if len(e_period.findall('{}AdaptationSet'.format(ns))) == 0:
-					root.remove(e_period)
+			cleanup_empty_adaptations()
 
 			# remove all content protection elements - we have enough data for player to play this content
 			for e_period in root.findall('{}Period'.format(ns)):
@@ -395,21 +399,32 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 						remove_content_protection(e)
 
 		# modify MPD manifest and make it as best playable on enigma2 as possible
+		need_second_cleanup = False
 		for e_period in root.findall('{}Period'.format(ns)):
 			audio_list = []
 			other_list = []
 
 			for e_adaptation_set in e_period.findall('{}AdaptationSet'.format(ns)):
+				adaptation_set_switching = False
+
+				# check for SupplementalProperty elements within the adaptation set to indicate adaptation set switching
+				for e_supplemental_property in e_adaptation_set.findall('{}SupplementalProperty'.format(ns)):
+					if e_supplemental_property.get('schemeIdUri','') == 'urn:mpeg:dash:adaptation-set-switching:2016':
+						adaptation_set_switching = True
+
 				if e_adaptation_set.get('contentType','') == 'video' or e_adaptation_set.get('mimeType','').startswith('video/'):
 					# search for video representations and keep only highest resolution/bandwidth
 					rep_childs = e_adaptation_set.findall('{}Representation'.format(ns))
 
-					if drm_api_level >= 2 and dash_multivideo:
+					if (drm_api_level >= 2 and dash_multivideo) or adaptation_set_switching:
 						# player supports multiple representations, so remove only one above max bandwidth
 						to_remove = list(filter(lambda x: int(x.get('bandwidth',0)) > bandwidth, rep_childs))
-						if len(to_remove) < len(rep_childs):
+						if adaptation_set_switching or len(to_remove) < len(rep_childs):
 							for child2 in to_remove:
 								e_adaptation_set.remove(child2)
+
+							if adaptation_set_switching:
+								need_second_cleanup = True
 					else:
 						# sort representations based on bandwidth
 						# if representation's bandwidth is <= then user specified max bandwidth, then sort it from best to worst
@@ -479,6 +494,8 @@ class DashHTTPRequestHandler(HTTPRequestHandlerTemplate):
 				e_period.insert(0, be)
 #				ET.SubElement(e_period, 'BaseURL').text = base_url_set
 
+		if need_second_cleanup:
+			cleanup_empty_adaptations()
 
 	# #################################################################################################
 

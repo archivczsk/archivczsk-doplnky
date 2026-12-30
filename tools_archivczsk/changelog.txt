@@ -1,3 +1,6 @@
+3.37 - 01.01.2027
+    - fixed bitrate limit for dash with adaptation-set-switching
+
 3.36 - 23.12.2026
     - next set of modifications for better compatibility with ConAAR
 
