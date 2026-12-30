@@ -54,6 +54,7 @@ MATRIX = [ (c, i // GRID_COLS, i % GRID_COLS, 1) for i, c in enumerate('ABCDEFGH
 MATRIX += [ (CMD_SPACE, 4, 2, 2), (CMD_DELETE, 4, 4, 2) ]
 MATRIX += [ (c, 5 + i // GRID_COLS, i % GRID_COLS, 1) for i, c in enumerate('0123456789') ]
 MATRIX += [ (CMD_LIST, 6, 4, 2) ]
+CELL_DELETE = [ cell[0] for cell in MATRIX ].index(CMD_DELETE)
 
 KEYPAD = [
 	('1', '1'), ('2', 'ABC'), ('3', 'DEF'),

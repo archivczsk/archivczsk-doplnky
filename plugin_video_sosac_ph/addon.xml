@@ -6,7 +6,8 @@
 	</requires>
 	<extension point="archivczsk.addon.seeker" name="Sosac - Movies" id="movies"/>
 	<extension point="archivczsk.addon.seeker" name="Sosac - Series" id="tvshows"/>
-	<extension point="archivczsk.addon.video"/>
+	<extension point="archivczsk.addon.video" preload="yes"/>
+	<extension point="archivczsk.addon.shortcut" name="now_playing"/>
 	<extension point="archivczsk.addon.metadata">
 		<description lang="en">Play thousands of movies and series with CZ/SK dubbing or subtitles available on sosac.tv.</description>
 		<description lang="cs">Přehrávejte tisíce filmů a seriálů s CZ/SK dabingem či titulky dostupných na sosac.tv.</description>

@@ -218,10 +218,24 @@ class SosacContentProvider(CommonContentProvider):
 
 	# ##################################################################################################################
 
-	def root(self):
+	def prepare(self):
 		self.sosac.request_configuration()
 		self.build_lang_lists()
 		self.sosac.reset_streaming_login()
+
+	# ##################################################################################################################
+
+	def run_shortcut(self, action, kwargs):
+		if action == 'now_playing':
+			# shortcuts are started in silent mode, but this one is started by user
+			self.silent_mode = False
+			self.prepare()
+			self.list_now_playing()
+
+	# ##################################################################################################################
+
+	def root(self):
+		self.prepare()
 
 		if self.login_msg:
 			self.show_info(self.login_msg, noexit=True)
@@ -235,6 +249,7 @@ class SosacContentProvider(CommonContentProvider):
 		self.add_dir(self._("Movies"), self.get_icon('movies'), info_labels, cmd=self.list_movies_menu)
 		info_labels = self._('You can choose series to watch on the web page tv.sosac.tv.')
 		self.add_dir(self._("Tv Shows"), self.get_icon('tvshows'), info_labels, cmd=self.list_tvshows_menu)
+		self.add_now_playing()
 		info_labels = self._('Movies and series as they were shown on TV.')
 		self.add_dir(self._("Tv Guide"), self.get_icon('tvguide'), cmd=self.list_tvguide)
 
@@ -987,11 +1002,15 @@ class SosacContentProvider(CommonContentProvider):
 
 	# #################################################################################################
 
-	def quick_search(self, category):
+	def quick_search(self, category, text=None):
 		from .quicksearch import open_quick_search
 		from .titleindex import TITLE, ID
 
 		self.build_lang_lists()
+
+		if text is not None:
+			from .quicksearch import CELL_DELETE
+			self.quick_search_state[category] = { 'prefix': text, 'cell': CELL_DELETE }
 
 		def get_detail(entry):
 			# called from background thread
@@ -1026,6 +1045,186 @@ class SosacContentProvider(CommonContentProvider):
 			self.resolve_video_streams(item)
 		else:
 			self.list_series(item)
+
+	# #################################################################################################
+
+	def get_current_event(self):
+		try:
+			from Plugins.Extensions.archivCZSK.engine.tools.task import callFromThread
+			from .nowplaying import get_current_event
+
+			return callFromThread(get_current_event)(self.get_gui_session())
+		except:
+			self.log_exception()
+			return None
+
+	# #################################################################################################
+
+	def add_now_playing(self):
+		if self.get_engine_version() == 'conaar':
+			# tuned TV channel is not known there
+			return
+
+		event = self.get_current_event()
+		title = self._("Now on TV")
+		if event:
+			title = '%s: %s (%s)' % (title, _I(event['title']), event['channel'])
+
+		info_labels = self._('Finds program that is currently broadcasted on tuned TV channel.')
+		self.add_dir(title, self.get_icon('tvguide'), info_labels, cmd=self.list_now_playing)
+
+	# #################################################################################################
+
+	def find_event(self, event):
+		'''
+		Returns (list of (type, item, season, episode), True if there is no doubt about result)
+		'''
+		from .nowplaying import parse_title, select_items, duration_matches, find_in_guide
+
+		disable_adult = not self.get_setting('enable-adult')
+
+		def accept(item):
+			return not (disable_adult and item['adult']) and self.lang_filter_passed(item)
+
+		names = parse_title(event['title'], event['desc'])
+		categories = ['movies', 'serials']
+		if names[0][2] is not None or event['duration'] < 60 * 60:
+			categories.reverse()
+
+		for category in categories:
+			for name, season, episode in names:
+				items = self.sosac.search_simple(category, name.encode('utf-8'), 1)
+				items = [ i for i in select_items(items, name, event) if accept(i) ]
+				if items:
+					if category == 'movies':
+						return [ ('movie', i, None, None) for i in items ], len(items) == 1 and duration_matches(items[0], event)
+					else:
+						return [ ('tvshow', i, season, episode) for i in items ], len(items) == 1
+
+		if event['duration'] < 60 * 60:
+			return [], False
+
+		# only movies are searched in TV guide
+		day = datetime.fromtimestamp(event['begin']).strftime('%Y-%m-%d')
+		item = find_in_guide(lambda page: self.sosac.get_tvguide(day, page), event)
+		return ([ ('movie', item, None, None) ] if item and accept(item) else []), False
+
+	# #################################################################################################
+
+	def list_now_playing(self):
+		event = self.get_current_event()
+		if not event:
+			self.show_info(self._("There is no information about current program on tuned TV channel."), noexit=True)
+			self.add_event_search(None)
+			return
+
+		self.build_lang_lists()
+		found, sure = self.find_event(event)
+
+		if len(found) == 1 and sure:
+			self.list_event_item(event, *found[0])
+			return
+
+		if not found:
+			self.add_video(self._("This program was not found"), info_labels='%s\n%s' % (event['title'], self.format_event(event)), cmd=self.exit_screen)
+
+		for item_type, item, season, episode in found:
+			info_labels = self.get_event_info_labels(item, self.format_event(event))
+			self.add_dir(self.get_title(item, channel_info=False), item['img'], info_labels, cmd=self.list_event_item, event=event, item_type=item_type, item=item, season=season, episode=episode, search=False)
+
+		self.add_event_search(event)
+
+	# #################################################################################################
+
+	def add_event_search(self, event):
+		from .nowplaying import parse_title
+		from .titleindex import normalize
+
+		text = normalize(parse_title(event['title'])[0][0]) if event else u''
+		info_labels = self._('Opens quick search with filled name of program. You can make it shorter or correct it.')
+		self.add_video(self._("Search for another movie"), self.get_icon('movies-tvshows-a-z'), info_labels, cmd=self.quick_search, category='movies', text=text)
+		self.add_dir(self._("Search for another tv show"), self.get_icon('movies-tvshows-a-z'), info_labels, cmd=self.quick_search, category='serials', text=text)
+
+	# #################################################################################################
+
+	def format_duration(self, seconds):
+		return '%dh%02dmin' % (seconds // 3600, (seconds % 3600) // 60) if seconds >= 3600 else '%dmin' % (seconds // 60)
+
+	# #################################################################################################
+
+	def format_event(self, event, duration=None):
+		from .nowplaying import has_ads
+
+		def _time(t):
+			return datetime.fromtimestamp(t).strftime('%H:%M')
+
+		result = u'%s %s \u2013 %s' % (event['channel'], _time(event['begin']), _time(event['begin'] + event['duration']))
+		if has_ads(event, duration):
+			result += self._(", {duration} on TV including commercials, so position is only an estimate").format(duration=self.format_duration(event['duration']))
+		return result
+
+	# #################################################################################################
+
+	def get_event_info_labels(self, item, note):
+		genre = item.get('genre') or []
+		genre_prefix = ('[' + ' / '.join(genre) + ']\n') if genre else ''
+
+		return {
+			'title': self.get_title(item, True),
+			'plot': note + '\n' + genre_prefix + (item['plot'] or ''),
+			'duration': item['duration'],
+			'genre': genre,
+			'year': item['year'],
+			'rating': item['rating'],
+			'adult': item['adult']
+		}
+
+	# #################################################################################################
+
+	def find_episode(self, tvshow, season, episode):
+		if episode is None:
+			return None
+
+		seasons = self.sosac.get_tvshow_detail(tvshow)
+		if season is None and len(seasons) == 1:
+			season = seasons[0]['season']
+
+		for s in seasons:
+			if s['season'] == season:
+				for e in s['episodes']:
+					if e['episode'] == episode:
+						return e
+		return None
+
+	# #################################################################################################
+
+	def list_event_item(self, event, item_type, item, season, episode, search=True):
+		from .nowplaying import estimate_position
+
+		tvshow = item if item_type == 'tvshow' else None
+		if tvshow:
+			item = self.find_episode(tvshow, season, episode)
+			item_type = 'episode'
+
+		if item:
+			info_labels = self.get_event_info_labels(item, self.format_event(event, item['duration']))
+			name = ' %dx%02d' % (item['season'], item['episode']) if tvshow else ''
+
+			def get_position():
+				return estimate_position(event, item['duration'])
+
+			self.add_video((self._("Play episode{name} from the beginning") if tvshow else self._("Play from the beginning")).format(name=name), item['img'], info_labels, cmd=self.resolve_video_streams, item=item, get_position=lambda: 0)
+
+			position = get_position()
+			if position:
+				title = self._("Play episode approximately from the position on TV") if tvshow else self._("Play approximately from the position on TV")
+				self.add_video('%s: %s' % (title, _I('%d:%02d' % (position // 3600, (position % 3600) // 60))), item['img'], info_labels, cmd=self.resolve_video_streams, item=item, get_position=get_position)
+
+		if tvshow:
+			self.add_dir(self._("Open the whole tv show"), tvshow['img'], self.get_event_info_labels(tvshow, self.format_event(event)), cmd=self.list_series, item=tvshow)
+
+		if search:
+			self.add_event_search(event)
 
 	# #################################################################################################
 
@@ -1229,7 +1428,10 @@ class SosacContentProvider(CommonContentProvider):
 
 	# #################################################################################################
 
-	def resolve_video_streams(self, item):
+	def resolve_video_streams(self, item, get_position=None):
+		'''
+		get_position - function that returns position in seconds, where playback should start. Last watched position is used if not set.
+		'''
 		if not item.get('stream_id'):
 			return
 
@@ -1287,7 +1489,12 @@ class SosacContentProvider(CommonContentProvider):
 
 		last_position = item['watched'] or 0
 
-		if self.silent_mode == False and self.get_setting('save-last-play-pos') and last_position > 0 and (not duration or last_position < (duration * int(self.get_setting('last-play-pos-limit'))) // 100):
+		if get_position:
+			position = get_position()
+			if position:
+				settings['resume_time_sec'] = position
+				settings['resume_popup'] = False
+		elif self.silent_mode == False and self.get_setting('save-last-play-pos') and last_position > 0 and (not duration or last_position < (duration * int(self.get_setting('last-play-pos-limit'))) // 100):
 			settings['resume_time_sec'] = last_position
 
 		settings['lang_priority'] = self.dubbed_lang_list

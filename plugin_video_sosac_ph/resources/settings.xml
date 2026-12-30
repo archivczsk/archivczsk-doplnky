@@ -9,6 +9,7 @@
 	<!-- <setting label="Allow integration with Trakt.tv" id="trakt_enabled" type="bool" default="false"/> -->
 	<setting label="Start subtitles automatically" id="subs-autostart" type="keyenum" values="always;Always|undubbed;When undubbed|never;Never" default="undubbed" />
 	<setting label="Start forced subtitles automatically" id="forced-subs-autostart" type="bool" default="true" />
+	<setting label="Show Now on TV in main menu of receiver" id="now-in-main-menu" type="bool" default="false" />
 	<category label="Accounts">
 		<setting label="Streamuj.tv login name" id="streamujtv_user" type="text" default="" />
 		<setting label="Streamuj.tv password" id="streamujtv_pass" type="password" default="" />

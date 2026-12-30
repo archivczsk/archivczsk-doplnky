@@ -1146,6 +1146,51 @@ msgstr "zobrazeno prvních"
 msgid "OK = open"
 msgstr "OK = otevřít"
 
+msgid "Now on TV"
+msgstr "Právě hraje"
+
+msgid "Finds program that is currently broadcasted on tuned TV channel."
+msgstr "Najde na Sosáči pořad, který právě běží na naladěném programu."
+
+msgid "There is no information about current program on tuned TV channel."
+msgstr "K naladěnému programu teď není v EPG žádný pořad."
+
+msgid "This program was not found"
+msgstr "Tento pořad na Sosáči není"
+
+msgid "Opens quick search with filled name of program. You can make it shorter or correct it."
+msgstr "Otevře rychlé hledání s předvyplněným názvem pořadu. Ten můžete zkrátit nebo opravit."
+
+msgid "Search for another movie"
+msgstr "Hledat jiný film"
+
+msgid "Search for another tv show"
+msgstr "Hledat jiný seriál"
+
+msgid ", {duration} on TV including commercials, so position is only an estimate"
+msgstr ", v TV {duration} i s reklamami, místo je proto jen odhad"
+
+msgid "Play episode{name} from the beginning"
+msgstr "Přehrát díl{name} od začátku"
+
+msgid "Play from the beginning"
+msgstr "Přehrát od začátku"
+
+msgid "Play episode approximately from the position on TV"
+msgstr "Přehrát díl přibližně od místa v TV"
+
+msgid "Play approximately from the position on TV"
+msgstr "Přehrát přibližně od místa v TV"
+
+msgid "Open the whole tv show"
+msgstr "Otevřít celý seriál"
+
+msgid "Searching for current program ..."
+msgstr "Hledám pořad na Sosáči ..."
+
+msgid "Show Now on TV in main menu of receiver"
+msgstr "Zobrazit „Právě hraje“ v hlavním menu přijímače"
+
 #~ msgid "You don't have access to this content! Set correct login username and password for sosac in addon's settings."
 #~ msgstr "K tomuto obsahu nemáte přístup! V nastaveních doplňku zadejte správné přihlašovací údaje pro sosáč."
 
