@@ -364,8 +364,42 @@ class PrimaPlusContentProvider(CommonContentProvider):
 
 	# ##################################################################################################################
 
+	def add_livestreams(self, series_id):
+		try:
+			livestreams = self.primaplus.get_livestreams(series_id)
+		except AddonErrorException:
+			self.log_exception()
+			return False
+
+		for item in livestreams:
+			prefix = self._("Live")
+			if not item['running'] and item['start']:
+				start = datetime.strptime(item['start'][:19], "%Y-%m-%dT%H:%M:%S") + self.get_utc_offset()
+				prefix += " {:02}.{:02}. {:02}:{:02}".format(start.day, start.month, start.hour, start.minute)
+
+			info_labels = {
+				'title': item['title'],
+				'plot': item['plot']
+			}
+			self.add_video(prefix + ': ' + _I(item['title']), img=item['img'], info_labels=info_labels, cmd=self.play_stream, play_id=item['play_id'], play_title=item['title'])
+
+		return len(livestreams) > 0
+
+	# ##################################################################################################################
+
 	def list_series(self, series_id, page=0):
-		seasons, add_next = self.primaplus.get_seasons(series_id, page)
+		has_livestreams = page == 0 and self.add_livestreams(series_id)
+
+		try:
+			seasons, add_next = self.primaplus.get_seasons(series_id, page)
+		except AddonErrorException as e:
+			# server returns error for series without episodes - this is the case of planned live broadcast
+			if not has_livestreams:
+				raise
+
+			self.log_debug("No seasons for series %s: %s" % (series_id, str(e)))
+			return
+
 		if len(seasons) > 1 or page > 0:
 			for season in seasons:
 				self.add_dir('%02d - %s' % (season['seasonNumber'], season['title']), cmd=self.list_season, season_id=season['id'])
@@ -433,7 +467,9 @@ class PrimaPlusContentProvider(CommonContentProvider):
 				'quality': one.get('resolution', 'x???').split('x')[1] + 'p'
 			}
 			self.add_play(video_title, stream_key_to_hls_url(self.http_endpoint, key), info_labels=info_labels)
-			break # store only first best available stream to playlist
+			return True # store only first best available stream to playlist
+
+		return False
 
 	# ##################################################################################################################
 
@@ -455,7 +491,9 @@ class PrimaPlusContentProvider(CommonContentProvider):
 				'quality': one.get('height', '???') + 'p'
 			}
 			self.add_play(video_title, stream_key_to_dash_url(self.http_endpoint, key), info_labels=info_labels)
-			break # store only first best available stream to playlist
+			return True # store only first best available stream to playlist
+
+		return False
 
 	# ##################################################################################################################
 
@@ -466,10 +504,14 @@ class PrimaPlusContentProvider(CommonContentProvider):
 		prefered_stream_type  = self.get_setting('stream_type')
 		all_streams = sorted(self.primaplus.get_streams(play_id), key=lambda x: x['lang'] == 'cs', reverse=True)
 
+		found = False
 		for s in list(filter(lambda x: x['type'] == prefered_stream_type, all_streams)) or all_streams:
 			if s['type'] == 'HLS':
-				self.resolve_hls_streams(s['url'], '[%s] %s'% (s['lang'].upper(), play_title))
+				found |= self.resolve_hls_streams(s['url'], '[%s] %s'% (s['lang'].upper(), play_title))
 			elif s['type'] == 'DASH':
-				self.resolve_dash_streams(s['url'], '[%s] %s'% (s['lang'].upper(), play_title), s.get('drm_info'))
+				found |= self.resolve_dash_streams(s['url'], '[%s] %s'% (s['lang'].upper(), play_title), s.get('drm_info'))
+
+		if not found:
+			self.show_error(self._("No playable stream found for this item"))
 
 	# ##################################################################################################################
