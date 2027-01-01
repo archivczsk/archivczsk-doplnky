@@ -1,3 +1,8 @@
+1.20 - 01.01.2027
+- pridanie plánovaných a prebiehajúcich živých prenosov do zoznamu epizód (aj pri sériách, ktoré ešte nemajú žiadnu epizódu)
+- živé prenosy v plnej kvalite pri type streamu MPEG-DASH
+- automatické obnovenie prihlásenia, ak ho server zrušil
+
 1.19 - 15.12.2026
 - úprava po zmenách v závislostiach doplnku
 

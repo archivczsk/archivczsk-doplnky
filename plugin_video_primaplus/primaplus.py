@@ -29,6 +29,7 @@ class PrimaPlus(object):
 		self.req_session.headers.update(COMMON_HEADERS)
 		self.watchlist = None
 		self.subscription = None
+		self.login_renewal = False
 		self.load_login_data()
 
 		if DUMP_API_REQUESTS:
@@ -98,14 +99,19 @@ class PrimaPlus(object):
 		resp_json = resp.json()
 
 		if 'error' in resp_json:
-			raise AddonErrorException(self.cp._("Error by calling Prima RPC API") + ": %s" % resp_json['error'].get('message',''))
+			message = resp_json['error'].get('message') or ''
+
+			if 'revoked' in message.lower() and self.renew_login():
+				return self.call_rpc_api(method, params)
+
+			raise AddonErrorException(self.cp._("Error by calling Prima RPC API") + ": %s" % message)
 
 		return resp_json.get('result',{}).get('data', {})
 
 
 	# ##################################################################################################################
 
-	def call_api(self, url, params=None, data=None):
+	def call_api(self, url, params=None, data=None, retry=True):
 		if self.check_access_token() == False:
 			self.refresh_token()
 
@@ -132,6 +138,9 @@ class PrimaPlus(object):
 			resp_json = resp.json()
 		except:
 			resp_json = {}
+
+		if resp.status_code == 401 and retry and self.renew_login():
+			return self.call_api(url, params, data, retry=False)
 
 		if not resp.ok:
 			if 'errorCode' in resp_json and 'userMessage' in resp_json:
@@ -197,6 +206,25 @@ class PrimaPlus(object):
 	def refresh_token(self):
 		# TODO: dorobit auto refersh bez toho aby sa musel robit novy login
 		self.login()
+
+	# ##################################################################################################################
+
+	def renew_login(self):
+		'''
+		Server can revoke the access token before it expires (for example when there are too many active sessions).
+		Returns False, when login is already being renewed - so the request is repeated only once.
+		'''
+		if self.login_renewal:
+			return False
+
+		self.cp.log_info("Access token is not valid anymore - starting new login")
+		self.login_renewal = True
+		try:
+			self.login()
+		finally:
+			self.login_renewal = False
+
+		return True
 
 	# ##################################################################################################################
 
@@ -455,7 +483,121 @@ class PrimaPlus(object):
 
 	# ##################################################################################################################
 
+	def get_livestreams(self, series_id):
+		'''
+		Returns running and planned live broadcasts of the series. They have their own schedule and they are not returned in the list of episodes.
+		'''
+		ret = []
+		for state in ('live', 'scheduled'):
+			params = {
+				'_capabilities': ['entitlements'],
+				'seriesId': series_id,
+				'states': [state],
+				'pager': {
+					'limit': self.PAGE_SIZE,
+					'offset': 0
+				},
+				'order': {
+					'field': 'plannedStart',
+					'direction': 'asc'
+				},
+				'catalog': 'prima-plus',
+			}
+			if state == 'scheduled':
+				params['plannedFrom'] = time.strftime('%Y-%m-%dT%H:%M:00+00:00', time.gmtime())
+
+			for item in self.call_rpc_api('vdm.frontend.livestreamSchedule.list', params).get('items') or []:
+				episode = item.get('episode') or {}
+				additionals = episode.get('additionals') or {}
+				play_id = (additionals.get('livestreamSchedule') or {}).get('livestreamPlayId')
+
+				if item.get('cancelledAt') or not play_id or play_id in [x['play_id'] for x in ret]:
+					continue
+
+				images = episode.get('images') or {}
+				program_images = additionals.get('programImages') or {}
+
+				ret.append({
+					'play_id': play_id,
+					'title': episode.get('title') or additionals.get('programTitle') or '',
+					'plot': episode.get('perex'),
+					'img': images.get('16x9') or program_images.get('16x9') or images.get('3x5') or program_images.get('3x5'),
+					'start': item.get('realStart') or item.get('plannedStart') or '',
+					'running': state == 'live'
+				})
+
+		return ret
+
+	# ##################################################################################################################
+
+	def get_playout_streams(self, play_id):
+		'''
+		Returns streams from the interface used by web. For live broadcasts it offers better quality than the old one.
+		'''
+		params = {
+			'id': play_id,
+			'source': 'play',
+			'profileId': self.login_data['profile_id']
+		}
+
+		ret = []
+		for source in self.call_rpc_api('playout.video.playout', params).get('sources') or []:
+			if not source.get('src'):
+				continue
+
+			protection = source.get('contentProtection') or {}
+			lang = (source.get('language') or {}).get('code') or 'cze'
+			drm_info = None
+
+			if source.get('type') == 'application/dash+xml':
+				stream_type = 'DASH'
+				if protection:
+					drm_info = {
+						'license_url': (protection.get('widevine') or {}).get('licenseAcquisitionUrl'),
+						'license_key': protection.get('token')
+					}
+					if not drm_info['license_url'] or not drm_info['license_key']:
+						continue
+			elif (source.get('type') or '').lower() == 'application/vnd.apple.mpegurl' and not protection:
+				stream_type = 'HLS'
+			else:
+				continue
+
+			ret.append({
+				'type': stream_type,
+				'url': source['src'],
+				'lang': {'cze': 'cs', 'ces': 'cs', 'slo': 'sk', 'slk': 'sk', 'eng': 'en'}.get(lang, lang),
+				'drm_info': drm_info
+			})
+
+		return ret
+
+	# ##################################################################################################################
+
 	def get_streams(self, play_id):
+		error = None
+		try:
+			ret = self.get_product_streams(play_id)
+		except AddonErrorException as e:
+			ret = []
+			error = e
+
+		prefered_stream_type = self.cp.get_setting('stream_type')
+
+		if not ret or (prefered_stream_type == 'DASH' and not any(s['type'] == 'DASH' for s in ret)):
+			try:
+				ret.extend(self.get_playout_streams(play_id))
+			except AddonErrorException as e:
+				self.cp.log_error("Failed to get playout streams: %s" % str(e))
+
+		if not ret and error:
+			raise error
+
+		return ret
+
+	# ##################################################################################################################
+
+	def get_product_streams(self, play_id):
 		data = self.call_api('https://api.play-backend.iprima.cz/api/v1/products/id-%s/play' % str(play_id))
 		if len(data.get('streamInfos',[])) == 0:
 			raise AddonErrorException(self.cp._("No stream informations returned from server"))

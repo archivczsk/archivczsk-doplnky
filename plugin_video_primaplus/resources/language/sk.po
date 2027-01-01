@@ -261,6 +261,9 @@ msgstr ""
 msgid "MPEG-DASH"
 msgstr ""
 
+msgid "No playable stream found for this item"
+msgstr "Nenašiel sa žiaden prehrateľný stream pre túto položku"
+
 #~ msgid "Registered at"
 #~ msgstr "Registrované"
 
@@ -272,6 +275,3 @@ msgstr ""
 
 #~ msgid "Failed to get auth code. Probably wrong login name/password combination."
 #~ msgstr "Nepodarilo sa získať autorizačný kód. Pravdepodobne chybná kombinácia prihlasovacieho mena/hesla."
-
-#~ msgid "No playable stream found for this item"
-#~ msgstr "Nenašiel sa žiaden prehrateľný stream pre túto položku"
