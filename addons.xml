@@ -10,7 +10,7 @@
 <addon id="plugin.video.ivysilani" name="iVysílání - Česká televize" version="3.19" hash="5f563433e1f55b713ef8bf21d9633e59" rhash="b3b240aa5bed65d6db89cd6be808df0d" />
 <addon id="plugin.video.jojplay" name="JOJ Play" version="1.10" hash="1d2ec5c8a2917dee3f9f6b6b32348408" rhash="126ea70ff23a0df7ae9ec2c2b0c53525" />
 <addon id="plugin.video.kvifftv" name="Kviff.tv" version="1.5" hash="e58bab2ee16316229dc14fb2cb1b89c9" rhash="c9a9c3232edd634eae12123b42e63c71" />
-<addon id="plugin.video.magiogo" name="Magio TV" version="1.38" hash="8eefad4141fb2f1aa314b773fd115399" rhash="b692c01703a8913547b54387aa54ad6a" />
+<addon id="plugin.video.magiogo" name="Magio TV" version="1.39" hash="a6d06cbaeacd3047643d623936e5971c" rhash="0bcf8f91c9a6488dc5443e2b55a2b5c0" />
 <addon id="plugin.video.markiza" name="Markíza" version="2.16" hash="4beeb4b8a91d34f9e2d9a8b88116370f" rhash="102807f4fdd94c4e3856bdd6d95cc69d" />
 <addon id="plugin.video.max" name="HBO Max" version="1.18" hash="2ac0f7af237d2e6aa2bc08cd2b3311e5" rhash="1efdd1e5ea819a76ea6cee1109e946ce" />
 <addon id="plugin.video.mtr.sk" name="Mestská TV Ružomberok" version="1.4.0" hash="3448d87e3a93b98bd90cf2ddcca421f5" rhash="3448d87e3a93b98bd90cf2ddcca421f5" />
