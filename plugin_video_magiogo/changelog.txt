@@ -1,3 +1,6 @@
+1.39 - 01.01.2027
+    - přidáno vyhledávání
+
 1.38 - 15.12.2026
     - úprava po zmenách v závislostiach doplnku
 

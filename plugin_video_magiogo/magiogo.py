@@ -87,6 +87,8 @@ class MagioGO(object):
 		self.device = MagioGO.magiogo_device_types[int(self.cp.get_setting('devicetype'))]
 		self.app_version_last_check = 0
 		self.devices = None
+		self.epg_version = None
+		self.epg_version_expiration = 0
 		self.settings = None
 		self.data_dir = self.cp.data_dir
 		self.region = self.cp.get_setting('region').lower()
@@ -386,6 +388,88 @@ class MagioGO(object):
 			channels.append(channel)
 
 		return channels
+
+	# #################################################################################################
+
+	def get_epg_version(self):
+		if self.epg_version_expiration <= int(time()):
+			ret = self.call_magiogo_api('v3/television/epg-version', method='GET')
+
+			if not ret or not ret.get('success'):
+				self.showError(self._('Error') + ': %s' % ((ret or {}).get('errorMessage') or self._('Unknown error')))
+
+			self.epg_version = ret['version']
+			self.epg_version_expiration = int(time()) + ((ret.get('cacheControl') or {}).get('maxAge') or 0)
+
+		return self.epg_version
+
+	# #################################################################################################
+
+	def search(self, keyword):
+		self.refresh_login_data()
+
+		url = 'https://' + self.region + 'go.magio.tv/assets/search'
+		params = {
+			'query': keyword,
+			'version': self.get_epg_version()
+		}
+
+		headers = dict(self.common_headers)
+		headers['authorization'] = 'Bearer ' + self.access_token
+
+		# if server refuses request with headers of application, then try it also with User-Agent of browser
+		browser_headers = dict(headers)
+		browser_headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+
+		for name, hdrs in (('app', headers), ('browser', browser_headers)):
+			resp = self.req_session.get(url, params=params, headers=hdrs)
+
+			try:
+				ret = resp.json()
+			except ValueError:
+				ret = {}
+
+			if resp.status_code == 200 and ret.get('success'):
+				break
+
+			# log response of server - it usualy contains reason of failure
+			self.log_function("Magio GO search failed: params=%s, headers=%s, code=%d, response=%s" % (params, name, resp.status_code, repr(resp.content[:1000])))
+		else:
+			self.showError(self._("Unexpected return code from server") + ": %d" % resp.status_code)
+
+		for section in (ret.get('sections') or []):
+			for asset in (section.get('assets') or []):
+				yield asset
+
+	# #################################################################################################
+
+	def get_vod_stream_link(self, movie_id):
+		self.refresh_login_data()
+
+		params = {
+			"service": "VOD",
+			"name": self.device[1],
+			"devtype": self.device[0],
+			"id": movie_id,
+			"prof": 'p' + self.cp.get_setting('stream_profile'),
+			"ecid": "",
+			"drm": "verimatrix"
+		}
+		headers = dict(self.common_headers)
+		headers['authorization'] = 'Bearer ' + self.access_token
+
+		resp = self.req_session.get('https://' + self.region + 'go.magio.tv/v2/television/stream-url', params=params, headers=headers)
+
+		try:
+			ret = resp.json()
+		except ValueError:
+			ret = {}
+
+		if not ret.get('success') or not ret.get('url'):
+			self.log_function("Magio GO VOD failed: id=%s, code=%d, response=%s" % (movie_id, resp.status_code, repr(resp.content[:1000])))
+			self.showError(ret.get('errorMessage') or (self._("Unexpected return code from server") + ": %d" % resp.status_code))
+
+		return ret['url'].replace("OTT_SMALLSCREEN_DASH_10", "OTT_BIGSCREEN_DASH_4_4K")
 
 	# #################################################################################################
 

@@ -240,3 +240,7 @@ msgstr ""
 
 #~ msgid "Use preprocessing for MPEG-DASH streams"
 #~ msgstr "Použiť predspracovanie MPEG-DASH streamov"
+
+#: plugin_video_magiogo/provider.py
+msgid "This programme is not available yet."
+msgstr "Táto relácia ešte nie je dostupná."

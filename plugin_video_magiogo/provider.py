@@ -4,8 +4,9 @@ import time
 import base64
 import json
 from hashlib import md5
+from datetime import datetime
 
-from tools_archivczsk.contentprovider.extended import ModuleContentProvider, CPModuleLiveTV, CPModuleArchive, CPModuleTemplate
+from tools_archivczsk.contentprovider.extended import ModuleContentProvider, CPModuleLiveTV, CPModuleArchive, CPModuleTemplate, CPModuleSearch
 from tools_archivczsk.http_handler.hls import stream_key_to_hls_url
 from tools_archivczsk.http_handler.dash import stream_key_to_dash_url
 from tools_archivczsk.string_utils import _I, _C, _B
@@ -288,6 +289,7 @@ class MagioGOContentProvider(ModuleContentProvider):
 		self.bxeg = MagioGOBouquetXmlEpgGenerator(self)
 
 		self.modules = [
+			CPModuleSearch(self),
 			MagioGOModuleLiveTV(self, channel_type='TV'),
 			MagioGOModuleLiveTV(self, channel_type='VOD'),
 			MagioGOModuleArchive(self),
@@ -305,6 +307,83 @@ class MagioGOContentProvider(ModuleContentProvider):
 		self.magiogo = magiogo
 
 		return True
+
+	# #################################################################################################
+
+	def search(self, keyword, search_id=''):
+		if not self.magiogo:
+			return
+
+		self.load_channel_list()
+		enable_adult = self.get_setting('enable_adult')
+		archive = self.get_module(MagioGOModuleArchive)
+		cur_time = int(time.time())
+		movies = []
+		future = []
+		persons = []
+
+		for asset in self.magiogo.search(keyword):
+			if asset.get('type') == 'PERSON':
+				persons.append(asset['title'])
+				continue
+
+			images = asset.get('images') or {}
+			img = (images.get('poster') or images.get('landscape') or [None])[0]
+
+			if asset.get('source') == 'VOD' and asset.get('type') == 'MOVIE':
+				movies.append((asset['title'], asset['id'], img, (asset.get('parentalRating') or 0) >= 18))
+				continue
+
+			if asset.get('source') != 'EPG':
+				continue
+
+			# show only programs from channels, that are available to user
+			channel = self.channels_by_key.get(asset.get('channelId'))
+			if channel is None or (channel.adult and not enable_adult):
+				continue
+
+			epg = {
+				'start': asset['start'] // 1000,
+				'stop': asset['end'] // 1000
+			}
+			date_str = datetime.fromtimestamp(epg['start']).strftime('%d.%m. %H:%M')
+			info_labels = {
+				'title': asset['title'],
+				'duration': epg['stop'] - epg['start'],
+				'adult': channel.adult
+			}
+
+			if epg['start'] > cur_time:
+				title = '%s - %s  %s' % (date_str, asset['title'], channel.name)
+				future.append((epg['start'], _C('gray', title), img, info_labels))
+			elif channel.archive > 0 and epg['start'] >= cur_time - channel.archive * 3600:
+				title = '%s - %s  %s' % (date_str, _I(asset['title']), _C('yellow', channel.name))
+				self.add_video(title, img, info_labels, cmd=archive.get_archive_stream, archive_title=asset['title'], event_id=asset['id'], epg=epg)
+
+		# movies from VOD library
+		for name, movie_id, img, adult in movies:
+			title = '%s  %s' % (name, _C('yellow', 'VOD'))
+			self.add_video(title, img, {'title': name, 'adult': adult}, download=False, cmd=self.get_vod_stream, movie_title=name, movie_id=movie_id)
+
+		# future broadcasting can't be played yet
+		for _, title, img, info_labels in sorted(future, key=lambda x: x[0]):
+			self.add_video(title, img, info_labels, download=False, cmd=self.show_not_available_yet)
+
+		# actors and directors - open new search by their name
+		for name in persons:
+			if name.lower() != keyword.lower():
+				self.add_dir(name, cmd=self.search, keyword=name)
+
+	# #################################################################################################
+
+	def get_vod_stream(self, movie_title, movie_id):
+		index_url = self.magiogo.get_vod_stream_link(movie_id)
+		return self.resolve_streams(index_url, movie_title)
+
+	# #################################################################################################
+
+	def show_not_available_yet(self):
+		self.show_info(self._("This programme is not available yet."))
 
 	# #################################################################################################
 
